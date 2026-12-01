@@ -71,7 +71,7 @@ const T = {
     referencia: 'Imagen de referencia', precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
     como: 'Cómo llegar', con: 'También:', cerrar: 'Cerrar', ver: 'Ver', firma: 'Especialidad de la casa', crudo: 'Ver el aviso sobre alimentos crudos al final de la carta',
     anotar: 'Anotar', quitar: 'Quitar uno', anotarBoton: 'Anotar en mi pedido', anotado: (n) => `${n} en tu pedido`, pedido: 'Mi pedido', verPedido: 'Ver pedido',
-    pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)',
+    pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', enMesa: (n) => `Estás en la mesa ${n}: tu pedido queda con esta mesa`,
     mesero: 'Enseñar al mesero', vaciar: 'Vaciar', nota: 'Nota para la cocina (opcional)', notaEj: 'Sin cebolla, término medio…', paraMesero: 'Para el mesero', volver: 'Volver a la carta',
     seAnoto: (n) => `Anotado: ${n}`, seQuito: (n) => `Quitado: ${n}`, deshacer: 'Deshacer', anterior: 'Plato anterior', siguiente: 'Plato siguiente', platos: (n) => (n === 1 ? '1 plato' : `${n} platos`),
     pausa: 'Pausar el video', play: 'Reanudar el video', ahora: 'Ahora', hoyDesde: (h) => `Hoy desde las ${h}`, arriba: 'Volver arriba',
@@ -84,7 +84,7 @@ const T = {
     referencia: 'Reference image', precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
     como: 'Directions', con: 'Also:', cerrar: 'Close', ver: 'See', firma: 'Signature dish', crudo: 'See the note on raw food at the end of the menu',
     anotar: 'Add', quitar: 'Remove one', anotarBoton: 'Add to my order', anotado: (n) => `${n} in your order`, pedido: 'My order', verPedido: 'View order',
-    pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)',
+    pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', enMesa: (n) => `You're at table ${n}: your order is set to this table`,
     mesero: 'Show my server', vaciar: 'Clear', nota: 'Note for the kitchen (optional)', notaEj: 'No onion, medium…', paraMesero: 'For your server', volver: 'Back to the menu',
     seAnoto: (n) => `Added: ${n}`, seQuito: (n) => `Removed: ${n}`, deshacer: 'Undo', anterior: 'Previous dish', siguiente: 'Next dish', platos: (n) => (n === 1 ? '1 item' : `${n} items`),
     pausa: 'Pause video', play: 'Play video', ahora: 'Now', hoyDesde: (h) => `Today from ${h}`, arriba: 'Back to top',
@@ -345,7 +345,7 @@ function pagina(l) {
 </dialog>
 
 ${panelSecciones(l)}
-<script type="application/json" id="textos">${JSON.stringify({ seAnoto: t.seAnoto('{n}'), seQuito: t.seQuito('{n}'), anotado: t.anotado('{n}'), resultados: t.resultados(2).replace('2', '{n}'), resultado1: t.resultados(1), platos: t.platos(2).replace('2', '{n}'), plato1: t.platos(1), mesa: t.mesa, anotarBoton: t.anotarBoton, ahora: t.ahora, hoyDesde: t.hoyDesde('{h}'), quitar: t.quitar, anotar: t.anotar, lang: l }).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="textos">${JSON.stringify({ seAnoto: t.seAnoto('{n}'), seQuito: t.seQuito('{n}'), anotado: t.anotado('{n}'), resultados: t.resultados(2).replace('2', '{n}'), resultado1: t.resultados(1), platos: t.platos(2).replace('2', '{n}'), plato1: t.platos(1), mesa: t.mesa, enMesa: t.enMesa('{n}'), anotarBoton: t.anotarBoton, ahora: t.ahora, hoyDesde: t.hoyDesde('{h}'), quitar: t.quitar, anotar: t.anotar, lang: l }).replace(/</g, '\\u003c')}</script>
 <script>${JS}</script>
 </body>
 </html>`;

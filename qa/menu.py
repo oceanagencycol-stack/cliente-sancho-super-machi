@@ -77,6 +77,16 @@ with sync_playwright() as p:
     pg.reload(wait_until='networkidle')
     comprobar(pg.locator('[data-pedido-cuenta]').inner_text() == '3', 'el pedido no se guarda al recargar')
 
+    print('etiqueta NFC de mesa')
+    pg.goto(U + '/?src=nfc-mesa&mesa=12', wait_until='networkidle')
+    pg.wait_for_timeout(900)
+    comprobar(pg.locator('[data-aviso]').is_visible() and 'mesa 12' in pg.locator('[data-aviso-texto]').inner_text(), 'la etiqueta NFC no avisa la mesa')
+    comprobar(pg.locator('[data-deshacer]').is_hidden(), 'el aviso de la mesa muestra «Deshacer»')
+    comprobar('mesa=' not in pg.evaluate('location.search') and 'src=nfc-mesa' in pg.evaluate('location.search'), 'la mesa no sale de la dirección o se pierde el origen')
+    comprobar(pg.locator('[data-pedido-mesa]').input_value() == '12', 'la mesa de la etiqueta no queda anotada')
+    comprobar(pg.locator('[data-pedido-cuenta]').inner_text() == '3', 'abrir desde la etiqueta borra el pedido')
+    comprobar(pg.locator('.cabecera__idioma').get_attribute('href') == '/en/?src=nfc-mesa', 'el otro idioma no conserva el origen NFC')
+
     print('buscador, filtros y secciones')
     pg.click('[data-abrir-buscar]')
     pg.fill('[data-buscar]', 'pulpo')

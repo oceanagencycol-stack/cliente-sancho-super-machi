@@ -36,6 +36,10 @@ desde el QR de las mesas.
   (comprobado: conserva los `utm_*`). Se enciende con `"club": {"activo": true}` en `carta.json` cuando Juan dé el visto
   bueno: antes conviene que el restaurante confirme el premio y que Wallet esté activo (Google: llave de la cuenta de
   servicio en Integraciones; Apple: cuenta Apple Developer). Sin Wallet, el cliente igual recibe su tarjeta web con QR.
+- **Etiquetas NFC de mesa (desde el 2026-12-01):** cada etiqueta lleva `https://qr.oceanindustries.com.co/supermachi/<mesa>`,
+  que redirige (307) a `…/?src=nfc-mesa&mesa=<mesa>`. El menú anota esa mesa en «Mi pedido», avisa «Estás en la mesa N» y
+  quita `mesa` de la dirección (un enlace compartido no lleva la mesa de otro). Etiquetas sin mesa: `…/supermachi/nfc`.
+  Se graban desde https://qr.oceanindustries.com.co/grabar/supermachi (redireccionador en `ocean-brain/servicios/qr/`).
 - **Origen del escaneo:** el QR redirige a `…/?src=qr-mesa`; el menú lo conserva al cambiar de idioma y lo pasa al club.
 
 ## Cómo se edita (sin tocar nada impreso)

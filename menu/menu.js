@@ -229,6 +229,13 @@
   const hoja = $('[data-pedido]'); const nota = $('[data-pedido-nota]'); const mesa = $('[data-pedido-mesa]');
   nota.value = guardado?.nota || ''; mesa.value = guardado?.mesa || '';
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), lineas, nota: nota.value, mesa: mesa.value })); } catch {} };
+  // la etiqueta NFC de cada mesa abre el menú con ?mesa=12: la mesa queda anotada sola y sale de la dirección
+  // (así un enlace compartido no lleva la mesa de otro)
+  const mesaUrl = (new URLSearchParams(location.search).get('mesa') || '').replace(/[^\dA-Za-z-]/g, '').slice(0, 4);
+  if (mesaUrl) {
+    mesa.value = mesaUrl; guarda();
+    try { const u = new URL(location.href); u.searchParams.delete('mesa'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch {}
+  }
   const barraPedido = $('[data-pedido-barra]'); const cuenta = $('[data-pedido-cuenta]'); const resumen = $('[data-pedido-resumen]');
   const nombre = (id) => porId.get(id)?.dataset.nombre || '';
   const cant = (id) => lineas.find((x) => x.id === id)?.c || 0;
@@ -263,11 +270,12 @@
   // el aviso «Anotado: …» con deshacer
   const aviso = $('[data-aviso]'); let avisoT = 0; let ultimo = null;
   const avisar = (txt, deshacer) => {
-    ultimo = deshacer; $('[data-aviso-texto]').textContent = txt; aviso.hidden = false;
+    ultimo = deshacer; $('[data-aviso-texto]').textContent = txt; $('[data-deshacer]').hidden = !deshacer; aviso.hidden = false;
     aviso.style.animation = 'none'; void aviso.offsetWidth; aviso.style.animation = '';
     clearTimeout(avisoT); avisoT = setTimeout(() => { aviso.hidden = true; ultimo = null; }, 3600);
   };
   $('[data-deshacer]').addEventListener('click', () => { ultimo?.(); aviso.hidden = true; ultimo = null; });
+  if (mesaUrl) setTimeout(() => avisar(fmt(TX.enMesa, mesaUrl)), 700);
   // el puntito que vuela del plato a la barra
   const vuela = (desde) => {
     if (REDUCIDO || !desde.animate) return;
