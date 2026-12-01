@@ -14,7 +14,7 @@ desde el QR de las mesas.
 - **Bienvenidos a la casa (desde el 2026-12-01):** justo debajo del video, lo que el cliente busca al tocar la etiqueta o
   escanear (idea de las referencias de Juan): la **mesa** («Mesa 12»), el **WiFi** con «Copiar clave», **reseña en Google**
   (abre directo el formulario de reseña), el **club** (cuando `club.activo`), **cena con show** (cartelera de la web),
-  **reservar** por WhatsApp, **Instagram**, **cómo llegar** (Google Maps, con su horario) y «¿Algo que mejorar? Cuéntanos en
+  **reservar** por WhatsApp, **Instagram**, **cómo llegar** (Google Maps, con su horario), **pedir a domicilio** (Uber Eats y DoorDash, de `pedidos` en `content/supermachi/local.json`) y «¿Algo que mejorar? Cuéntanos en
   privado» (WhatsApp con la mesa). La reseña y el mensaje privado se ofrecen a todos por igual: no se filtra quién va a
   Google. Se configura en `casa` de `carta.json`; el WiFi sale solo cuando `casa.wifi.red` tiene valor.
 - **Reseña de una sola vez (desde el 2026-12-01):** el botón de reseña abre una hoja donde el cliente la escribe (queda en su

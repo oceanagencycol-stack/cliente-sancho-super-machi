@@ -5,6 +5,7 @@ Escribe en menu/nfc/:
   - tarjetas-nfc-mesas-4x6in.pdf ..... la misma, una página por mesa, con el número de mesa y un QR que también anota la mesa
   - sticker-toca-aqui-2in.svg / .png . sticker redondo de 2 in para poner ENCIMA de una etiqueta pegada directo en la mesa
   - hoja-stickers-carta.pdf .......... 12 stickers en una hoja carta (8.5×11 in) con guía de corte, para papel adhesivo
+  - *-carta.pdf ....................... las mismas tarjetas de mesa, 2 por hoja carta con marcas de corte (cualquier impresora)
   - tarjetas-resena-cuenta.pdf ....... 10 tarjetitas de 3.5×2 in por hoja carta, para el porta-cuentas: QR directo a la reseña de Google
   - *-vista.png ...................... vistas para revisar
 Cada QR se comprueba con zxing-cpp (también pequeño). Las direcciones son las fijas de Ocean (qr.oceanindustries.com.co),
@@ -124,6 +125,30 @@ with sync_playwright() as p:
     for m in (mesas[0], mesas[-1]):  # se revisan la primera y la última
         page.set_content(html(CSS_TARJETA, tarjeta(qr_svg(URL_MESA.format(m)), f'qr.oceanindustries.com.co/supermachi/m/{m}', m))); page.wait_for_timeout(200)
         vista(f'tarjeta-nfc-mesa-{m}', 4, 6, URL_MESA.format(m))
+
+    # 2b. las tarjetas de mesa en hoja carta (8.5×11): dos de 4×6 lado a lado, con marcas de corte, para cualquier impresora
+    def en_carta(tarjetas):
+        css = CSS_TARJETA.replace('@page{size:4in 6in;margin:0}', '@page{size:8.5in 11in;margin:0}') + '''
+.hoja{position:relative;width:8.5in;height:11in;break-after:page}
+.hoja .p{position:absolute;top:2.5in;break-after:auto}
+.hoja .p:nth-of-type(1){left:.25in}.hoja .p:nth-of-type(2){left:4.25in}
+.m{position:absolute;background:#000}
+.mv{width:.5pt;height:.25in}.mh{height:.5pt;width:.25in}
+.pie-h{position:absolute;bottom:.4in;width:8.5in;text-align:center;font-size:.1in;color:#777}
+body{background:#fff}.hoja .p{background:#F2E6D0}'''
+        marcas = ''.join(f'<i class="m mv" style="left:{x}in;top:2.15in"></i><i class="m mv" style="left:{x}in;top:8.6in"></i>' for x in (.25, 4.25, 8.25))
+        marcas += ''.join(f'<i class="m mh" style="top:{y}in;left:-.0in"></i><i class="m mh" style="top:{y}in;left:8.25in"></i>' for y in (2.5, 8.5))
+        hojas = []
+        for i in range(0, len(tarjetas), 2):
+            par = tarjetas[i:i + 2]
+            hojas.append(f'<div class="hoja">{"".join(par)}{marcas}<p class="pie-h">Súper Machi · tarjetas de mesa 4×6 in · imprimir al 100 % (tamaño real), cartulina mate · cortar por las marcas</p></div>')
+        return html(css, ''.join(hojas))
+    page.set_content(en_carta([tarjeta(qr_svg(URL_MESA.format(m)), f'qr.oceanindustries.com.co/supermachi/m/{m}', m) for m in mesas])); page.wait_for_timeout(500)
+    page.pdf(path=os.path.join(OUT, 'tarjetas-nfc-mesas-carta.pdf'), width='8.5in', height='11in', print_background=True)
+    gen = tarjeta(qr_svg(URL_GENERICA), 'qr.oceanindustries.com.co/supermachi')
+    page.set_content(en_carta([gen, gen])); page.wait_for_timeout(300)
+    page.pdf(path=os.path.join(OUT, 'tarjeta-nfc-carta.pdf'), width='8.5in', height='11in', print_background=True)
+    vista('tarjeta-nfc-carta', 8.5, 11)
 
     # 3. sticker de 2 in
     page.set_content(html(CSS_STICKER + 'body{background:transparent}', sticker(2))); page.wait_for_timeout(200)

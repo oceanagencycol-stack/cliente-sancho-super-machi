@@ -77,8 +77,12 @@ with sync_playwright() as p:
     comprobar(og.startswith('https://') and 'supermachirestaurante.com' not in og if pg.locator('meta[name="robots"]').count() else og.startswith('https://supermachirestaurante.com'), f'og:image de la vista previa apunta a la vista previa, no a la web vieja ({og})')
     comprobar(pg.locator('.pared__luz').count() == 0, 'en el teléfono no hay luz de puntero')
     proximos = pg.locator('.pared--hero .cartel').count()
-    comprobar(proximos == min(6, len(vigentes)) and pg.locator('.pared--hero .cartel--pasado').count() == 0, f'la portada muestra la cartelera vigente ({proximos} carteles de {min(6, len(vigentes))}, ninguno apagado)')
-    comprobar(bool(re.search(r'ya tiene cartelera: \d+ noches', pg.locator('.shows__cabeza').inner_text())), 'la portada dice cuántas noches de show quedan en el mes')
+    if vigentes:
+        comprobar(proximos == min(6, len(vigentes)) and pg.locator('.pared--hero .cartel--pasado').count() == 0, f'la portada muestra la cartelera vigente ({proximos} carteles de {min(6, len(vigentes))}, ninguno apagado)')
+        comprobar(bool(re.search(r'ya tiene cartelera: \d+ noches', pg.locator('.shows__cabeza').inner_text())), 'la portada dice cuántas noches de show quedan en el mes')
+    else:  # sin cartelera anunciada: la portada muestra los últimos shows como «ya pasó» y no vende ninguno
+        comprobar(proximos > 0 and pg.locator('.pared--hero .cartel--pasado').count() == proximos, f'sin cartelera, la portada solo muestra shows pasados marcados «ya pasó» ({proximos})')
+        comprobar('próxima cartelera' in pg.locator('.shows__cabeza').inner_text(), 'sin cartelera, la portada dice que la próxima se anuncia')
     # la comida primero: el video de la cocina corre en la portada, dice qué plato se ve y se puede pausar
     pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(2500)
     comprobar(pg.locator('.escena .video.rodando').count() == 1, 'el video de la cocina corre en la portada')

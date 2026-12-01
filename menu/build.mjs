@@ -17,6 +17,8 @@ const DIST = path.join(SITIO, 'dist');
 const URL_WEB = 'https://supermachirestaurante.com'; // la web nueva está en el dominio desde el 2026-11-20
 const WHATSAPP = '13052663226';
 const DIRECCION = '7931 NW 2nd St, Miami, FL 33126';
+// los datos del local (pedidos a domicilio) salen del mismo archivo que usa la web: una sola fuente
+const LOCAL = JSON.parse(fs.readFileSync(path.join(RAIZ, 'content/supermachi/local.json'), 'utf8'));
 
 // ---------- carta: leer y validar ----------
 const errores = [];
@@ -77,7 +79,7 @@ const T = {
     pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', mesaN: (n) => `Mesa ${n}`, desdeMesa: (n) => `(mesa ${n})`,
     casa: 'Bienvenidos a la casa', wifi: 'WiFi gratis', wifiAbierta: 'Red abierta, sin clave', copiarClave: 'Copiar clave', claveCopiada: 'Clave del WiFi copiada',
     resena: '¿Te gustó? Déjanos tu reseña', resenaSub: 'En Google, toma 30 segundos', clubSub: 'Tu tarjeta en Apple o Google Wallet',
-    shows: 'Cena con show', showsSub: 'La cartelera del mes', reservarCorto: 'Reservar', reservarSub: 'Por WhatsApp', igSub: 'Síguenos en Instagram', llegar: 'Cómo llegar', llegarSub: 'Mapa y horario',
+    shows: 'Cena con show', showsSub: 'Shows y cartelera', pedir: '¿Para la casa?', pedirSub: 'Pide a domicilio con tu app', reservarCorto: 'Reservar', reservarSub: 'Por WhatsApp', igSub: 'Síguenos en Instagram', llegar: 'Cómo llegar', llegarSub: 'Mapa y horario',
     resenaTitulo: '¿Cómo estuvo todo?', resenaTexto: 'Escríbela una sola vez aquí. Al tocar «Publicar en Google» la copiamos: allá solo la pegas y eliges las estrellas.', resenaCampo: 'Tu reseña', resenaEj: '¿Qué pediste? ¿Qué tal la atención, la música, el ambiente?', resenaGoogle: 'Publicar en Google', resenaOtras: 'La misma reseña, también en:', resenaCopiada: (n) => `Reseña copiada: pégala en ${n}`, resenaNota: 'Lo que escribas es tuyo y se publica tal cual, con tu cuenta.', recordar: '¿Cómo estuvo todo? Tu reseña en Google nos ayuda mucho.', recordarBoton: 'Dejar reseña',
     privado: '¿Algo que mejorar? Cuéntanos en privado', msgReservar: 'Hola, quiero reservar una mesa en Súper Machi.', msgPrivado: 'Hola, quiero comentarles algo de mi visita a Súper Machi:', enMesa: (n) => `Estás en la mesa ${n}`,
     mesero: 'Enseñar al mesero', vaciar: 'Vaciar', nota: 'Nota para la cocina (opcional)', notaEj: 'Sin cebolla, término medio…', paraMesero: 'Para el mesero', volver: 'Volver a la carta',
@@ -95,7 +97,7 @@ const T = {
     pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', mesaN: (n) => `Table ${n}`, desdeMesa: (n) => `(table ${n})`,
     casa: 'Welcome to the house', wifi: 'Free WiFi', wifiAbierta: 'Open network, no password', copiarClave: 'Copy password', claveCopiada: 'WiFi password copied',
     resena: 'Enjoyed it? Leave us a review', resenaSub: 'On Google, takes 30 seconds', clubSub: 'Your card in Apple or Google Wallet',
-    shows: 'Dinner & show', showsSub: 'This month’s lineup', reservarCorto: 'Book', reservarSub: 'On WhatsApp', igSub: 'Follow us on Instagram', llegar: 'Directions', llegarSub: 'Map & hours',
+    shows: 'Dinner & show', showsSub: 'Shows & lineup', pedir: 'Craving it at home?', pedirSub: 'Order delivery on your app', reservarCorto: 'Book', reservarSub: 'On WhatsApp', igSub: 'Follow us on Instagram', llegar: 'Directions', llegarSub: 'Map & hours',
     resenaTitulo: 'How was everything?', resenaTexto: 'Write it once here. When you tap «Post on Google» we copy it: there you just paste it and pick the stars.', resenaCampo: 'Your review', resenaEj: 'What did you order? How were the service, the music, the vibe?', resenaGoogle: 'Post on Google', resenaOtras: 'Post the same review on:', resenaCopiada: (n) => `Review copied: paste it on ${n}`, resenaNota: 'What you write is yours and is posted as is, from your account.', recordar: 'How was everything? A Google review helps us a lot.', recordarBoton: 'Leave a review',
     privado: 'Anything we could do better? Tell us privately', msgReservar: 'Hi! I’d like to reserve a table at Super Machi.', msgPrivado: 'Hi! I’d like to share something about my visit to Super Machi:', enMesa: (n) => `You're at table ${n}`,
     mesero: 'Show my server', vaciar: 'Clear', nota: 'Note for the kitchen (optional)', notaEj: 'No onion, medium…', paraMesero: 'For your server', volver: 'Back to the menu',
@@ -123,6 +125,7 @@ const ICONO = {
   boleto: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z"/><path d="M14 6.5v11" stroke-dasharray="1.6 2"/></svg>',
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 19.5l1.1-3.9A8 8 0 1 1 20 11.5Z"/></svg>',
   camara: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>',
+  bolsa: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>',
   flecha: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   pedido: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M7 3.5h10a1 1 0 0 1 1 1V20l-2.5-1.6L13 20l-2.5-1.6L8 20 6 18.6V4.5a1 1 0 0 1 1-1Z"/><path d="M9.5 8h5M9.5 11.5h5"/></svg>',
@@ -244,6 +247,8 @@ function casa(l) {
   items.push(tile('', wa(t.msgReservar), ICONO.chat, t.reservarCorto, t.reservarSub, ' data-casa="reservar"'));
   if (c.instagram) items.push(tile('', `https://www.instagram.com/${c.instagram}/`, ICONO.camara, 'Instagram', `@${esc(c.instagram)}`, ' data-casa="instagram"'));
   if (c.mapa) items.push(tile('', c.mapa, ICONO.pin, t.llegar, t.llegarSub, ' data-casa="mapa"'));
+  const apps = (LOCAL.pedidos || []).filter((a) => /^https:\/\//.test(a.url || ''));
+  if (apps.length) items.push(`<li class="casa__item casa__item--ancho casa__item--pedir"><div class="casa__enlace"><span class="casa__ico">${ICONO.bolsa}</span><span class="casa__txt"><b>${t.pedir}</b><span>${t.pedirSub}</span></span><span class="casa__apps">${apps.map((a) => `<a class="boton boton--linea" href="${esc(a.url)}" ${ext} data-casa="${esc(a.id)}">${esc(a.nombre)}</a>`).join('')}</span></div></li>`);
   return `<section class="casa" aria-labelledby="t-casa">
   <div class="casa__cabeza"><h2 class="casa__titulo" id="t-casa">${t.casa}</h2><p class="casa__mesa" data-casa-mesa hidden></p></div>
   <ul class="casa__lista" role="list">${items.join('')}</ul>
@@ -274,7 +279,7 @@ function resenaHoja(l) {
 function promos(l) {
   const ps = carta.promos || [];
   if (!ps.length) return '';
-  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}><p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
+  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista" tabindex="0" aria-label="${T[l].promos}">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}><p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
 }
 
 function escena(l) {
@@ -324,7 +329,7 @@ function pagina(l) {
 <a class="saltar" href="#carta-inicio">${l === 'en' ? 'Skip to the menu' : 'Ir a la carta'}</a>
 <header class="cabecera">
   <a class="cabecera__marca" href="${URL_WEB}${l === 'en' ? '/en/' : '/'}"><img src="/marca/supermachi-linea-noche.svg" width="137" height="80" alt="Super Machi Restaurant"></a>
-  <a class="cabecera__idioma redondo" href="${t.otroUrl}" hreflang="${l === 'en' ? 'es' : 'en'}" lang="${l === 'en' ? 'es' : 'en'}" aria-label="${t.otroNombre}">${t.otro}</a>
+  <a class="cabecera__idioma redondo" href="${t.otroUrl}" hreflang="${l === 'en' ? 'es' : 'en'}" lang="${l === 'en' ? 'es' : 'en'}" aria-label="${t.otro} · ${t.otroNombre}">${t.otro}</a>
 </header>
 <main id="carta">
   ${escena(l)}

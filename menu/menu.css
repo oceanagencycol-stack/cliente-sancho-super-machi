@@ -111,6 +111,10 @@ a.casa__enlace:active{transform:scale(.98)}
 .casa__item--club .casa__ico{background:var(--rojo);color:var(--crema)}
 .casa__item--wifi .casa__enlace{padding-right:.6rem}
 .casa__copiar{flex:none;min-height:2.6rem;padding:0 .9rem;font-size:.88rem}
+.casa__item--pedir .casa__enlace{flex-wrap:wrap}
+.casa__apps{display:flex;gap:.45rem;flex:1 1 100%;padding-left:3rem}
+.casa__apps .boton{flex:1;min-height:2.6rem;padding:0 .6rem;font-size:.88rem}
+@media (min-width:30rem){.casa__item--pedir .casa__enlace{flex-wrap:nowrap}.casa__apps{flex:none;padding-left:0}}
 .casa__privado{margin-top:.75rem;text-align:center;font-size:.86rem}
 .casa__privado a{color:var(--humo);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(185,165,146,.45)}
 @media (min-width:48rem){.casa__lista{grid-template-columns:repeat(4,1fr)}.casa__item--ancho{grid-column:span 2}}
