@@ -54,6 +54,17 @@
    }
   }
  ],
+ "casa": {
+  "nota": "Bloque de bienvenida arriba de la carta (lo primero que ve quien toca la etiqueta NFC o escanea el QR). Cada pieza se apaga si su dato está vacío.",
+  "google_place_id": "ChIJw_ZNxwa52YgRL_JvG1Dsbbw",
+  "wifi": {
+   "red": "",
+   "clave": "",
+   "nota": "WiFi de clientes: lo da el restaurante (pendiente al 2026-12-01). Con red vacía no se muestra; con clave vacía dice «red abierta»."
+  },
+  "instagram": "supermachi_miami",
+  "mapa": "https://www.google.com/maps?cid=13577768280393773615"
+ },
  "club": {
   "activo": false,
   "url": "https://pleamar-ochre.vercel.app/go/supermachi-menu",

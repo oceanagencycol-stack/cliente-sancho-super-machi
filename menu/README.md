@@ -11,6 +11,12 @@ desde el QR de las mesas.
 
 ## Lo que hace el cliente en la mesa
 
+- **Bienvenidos a la casa (desde el 2026-12-01):** justo debajo del video, lo que el cliente busca al tocar la etiqueta o
+  escanear (idea de las referencias de Juan): la **mesa** («Mesa 12»), el **WiFi** con «Copiar clave», **reseña en Google**
+  (abre directo el formulario de reseña), el **club** (cuando `club.activo`), **cena con show** (cartelera de la web),
+  **reservar** por WhatsApp, **Instagram**, **cómo llegar** (Google Maps, con su horario) y «¿Algo que mejorar? Cuéntanos en
+  privado» (WhatsApp con la mesa). La reseña y el mensaje privado se ofrecen a todos por igual: no se filtra quién va a
+  Google. Se configura en `casa` de `carta.json`; el WiFi sale solo cuando `casa.wifi.red` tiene valor.
 - **La cocina primero:** abre con el video de la cocina de la portada de la web (el mismo de `web/public/media/supermachi/video`,
   que el build copia a `/video/`) y el letrero dice qué plato se ve. El clip se pide después de cargar la página, solo en
   pantalla y nunca con movimiento reducido ni ahorro de datos; siempre tiene pausa.
@@ -56,6 +62,8 @@ Para revisarlo antes: `node menu/build.mjs --revisar`.
 | Agregar un plato | Copiar uno de la misma sección y cambiarle el `id` (único) y los textos |
 | Marcarlo para las ofertas o el happy hour | `"oferta": true` / `"hh": true` |
 | Cambiar una promo | Editar `promos` |
+| Poner o cambiar el WiFi | `casa.wifi.red` y `casa.wifi.clave` (vacío = no se muestra) |
+| Encender el club en la carta | `"club": {"activo": true}` |
 | Cambiar o agregar una foto | Poner el original en `media/supermachi/originales/` (o `derivados/menu/`), apuntar `foto.src` a él con su `tipo` (`real`, `mejorada` o `referencia`) y correr `python3 menu/tools/fotos.py` (recorta al plato con `foco` [x, y] en % y `zoom`) |
 
 Los precios (`p`) se guardan como dato pero la página no los muestra (pedido de Juan, 2026-11-10).

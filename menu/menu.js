@@ -276,6 +276,19 @@
   };
   $('[data-deshacer]').addEventListener('click', () => { ultimo?.(); aviso.hidden = true; ultimo = null; });
   if (mesaUrl) setTimeout(() => avisar(fmt(TX.enMesa, mesaUrl)), 700);
+  // la casa: la mesa en el saludo y en los mensajes de WhatsApp, y copiar la clave del WiFi
+  const casaMesa = $('[data-casa-mesa]');
+  const pintaCasa = () => {
+    const m = mesa.value.trim();
+    if (casaMesa) { casaMesa.textContent = m ? fmt(TX.mesaN, m) : ''; casaMesa.hidden = !m; }
+    // encodeURIComponent y no searchParams: WhatsApp muestra los «+» de los espacios tal cual
+    for (const a of $$('[data-wa-texto]')) a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(a.dataset.waTexto + (m ? ' ' + fmt(TX.desdeMesa, m) : ''));
+  };
+  pintaCasa(); mesa.addEventListener('input', pintaCasa);
+  for (const b of $$('[data-copiar]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copiar); avisar(b.dataset.copiado); }
+    catch { avisar(b.dataset.copiar); }
+  });
   // el puntito que vuela del plato a la barra
   const vuela = (desde) => {
     if (REDUCIDO || !desde.animate) return;

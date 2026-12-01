@@ -87,6 +87,15 @@ with sync_playwright() as p:
     comprobar(pg.locator('[data-pedido-cuenta]').inner_text() == '3', 'abrir desde la etiqueta borra el pedido')
     comprobar(pg.locator('.cabecera__idioma').get_attribute('href') == '/en/?src=nfc-mesa', 'el otro idioma no conserva el origen NFC')
 
+    print('la casa: bienvenida de la etiqueta')
+    comprobar(pg.locator('[data-casa-mesa]').inner_text().strip().lower() == 'mesa 12', 'la bienvenida no dice la mesa')
+    comprobar('writereview?placeid=' in (pg.locator('[data-casa="resena"]').get_attribute('href') or ''), 'falta el enlace de reseña en Google')
+    priv = pg.locator('[data-casa="privado"]').get_attribute('href') or ''
+    comprobar(priv.startswith('https://wa.me/') and 'mesa%2012' in priv and '+' not in priv, 'el mensaje privado no lleva la mesa o codifica mal los espacios')
+    comprobar(pg.locator('.casa [data-casa]').count() >= 5, 'faltan accesos en la bienvenida')
+    for a in pg.locator('.casa a[href^="http"]').all():
+        comprobar(a.get_attribute('target') == '_blank', 'un enlace de la bienvenida no abre aparte (se perdería la carta)')
+
     print('buscador, filtros y secciones')
     pg.click('[data-abrir-buscar]')
     pg.fill('[data-buscar]', 'pulpo')

@@ -14,7 +14,7 @@ const CARTA = path.join(RAIZ, 'content/supermachi/carta.json');
 const PUBLICO = path.join(RAIZ, 'menu/public');
 const SITIO = path.join(RAIZ, 'sites/supermachi-menu');
 const DIST = path.join(SITIO, 'dist');
-const URL_WEB = 'https://supermachi-web.vercel.app';
+const URL_WEB = 'https://supermachirestaurante.com'; // la web nueva está en el dominio desde el 2026-11-20
 const WHATSAPP = '13052663226';
 const DIRECCION = '7931 NW 2nd St, Miami, FL 33126';
 
@@ -58,6 +58,9 @@ for (const pr of carta.promos || []) {
     errores.push(`promo «${pr.id}»: cuando necesita dias (0 = domingo … 6 = sábado) y horas HH:MM`);
 }
 if (carta.club?.activo && !/^https:\/\//.test(carta.club.url || '')) errores.push('club.activo necesita club.url (https://…)');
+if (carta.casa?.google_place_id && !/^[\w-]{20,}$/.test(carta.casa.google_place_id)) errores.push('casa.google_place_id no parece un Place ID de Google');
+if (carta.casa?.wifi?.clave && !carta.casa.wifi.red) errores.push('casa.wifi tiene clave pero no red');
+if (carta.casa?.mapa && !/^https:\/\//.test(carta.casa.mapa)) errores.push('casa.mapa tiene que ser https://…');
 if (errores.length) { console.error('✗ La carta tiene errores; no se publica:\n  - ' + errores.join('\n  - ')); process.exit(1); }
 if (process.argv.includes('--revisar')) { console.log(`✓ carta válida: ${ids.size} platos`); process.exit(0); }
 
@@ -71,7 +74,11 @@ const T = {
     referencia: 'Imagen de referencia', precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
     como: 'Cómo llegar', con: 'También:', cerrar: 'Cerrar', ver: 'Ver', firma: 'Especialidad de la casa', crudo: 'Ver el aviso sobre alimentos crudos al final de la carta',
     anotar: 'Anotar', quitar: 'Quitar uno', anotarBoton: 'Anotar en mi pedido', anotado: (n) => `${n} en tu pedido`, pedido: 'Mi pedido', verPedido: 'Ver pedido',
-    pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', enMesa: (n) => `Estás en la mesa ${n}`,
+    pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', mesaN: (n) => `Mesa ${n}`, desdeMesa: (n) => `(mesa ${n})`,
+    casa: 'Bienvenidos a la casa', wifi: 'WiFi gratis', wifiAbierta: 'Red abierta, sin clave', copiarClave: 'Copiar clave', claveCopiada: 'Clave del WiFi copiada',
+    resena: '¿Te gustó? Déjanos tu reseña', resenaSub: 'En Google, toma 30 segundos', clubSub: 'Tu tarjeta en Apple o Google Wallet',
+    shows: 'Cena con show', showsSub: 'La cartelera del mes', reservarCorto: 'Reservar', reservarSub: 'Por WhatsApp', igSub: 'Síguenos en Instagram', llegar: 'Cómo llegar', llegarSub: 'Mapa y horario',
+    privado: '¿Algo que mejorar? Cuéntanos en privado', msgReservar: 'Hola, quiero reservar una mesa en Súper Machi.', msgPrivado: 'Hola, quiero comentarles algo de mi visita a Súper Machi:', enMesa: (n) => `Estás en la mesa ${n}`,
     mesero: 'Enseñar al mesero', vaciar: 'Vaciar', nota: 'Nota para la cocina (opcional)', notaEj: 'Sin cebolla, término medio…', paraMesero: 'Para el mesero', volver: 'Volver a la carta',
     seAnoto: (n) => `Anotado: ${n}`, seQuito: (n) => `Quitado: ${n}`, deshacer: 'Deshacer', anterior: 'Plato anterior', siguiente: 'Plato siguiente', platos: (n) => (n === 1 ? '1 plato' : `${n} platos`),
     pausa: 'Pausar el video', play: 'Reanudar el video', ahora: 'Ahora', hoyDesde: (h) => `Hoy desde las ${h}`, arriba: 'Volver arriba',
@@ -84,7 +91,11 @@ const T = {
     referencia: 'Reference image', precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
     como: 'Directions', con: 'Also:', cerrar: 'Close', ver: 'See', firma: 'Signature dish', crudo: 'See the note on raw food at the end of the menu',
     anotar: 'Add', quitar: 'Remove one', anotarBoton: 'Add to my order', anotado: (n) => `${n} in your order`, pedido: 'My order', verPedido: 'View order',
-    pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', enMesa: (n) => `You're at table ${n}`,
+    pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', mesaN: (n) => `Table ${n}`, desdeMesa: (n) => `(table ${n})`,
+    casa: 'Welcome to the house', wifi: 'Free WiFi', wifiAbierta: 'Open network, no password', copiarClave: 'Copy password', claveCopiada: 'WiFi password copied',
+    resena: 'Enjoyed it? Leave us a review', resenaSub: 'On Google, takes 30 seconds', clubSub: 'Your card in Apple or Google Wallet',
+    shows: 'Dinner & show', showsSub: 'This month’s lineup', reservarCorto: 'Book', reservarSub: 'On WhatsApp', igSub: 'Follow us on Instagram', llegar: 'Directions', llegarSub: 'Map & hours',
+    privado: 'Anything we could do better? Tell us privately', msgReservar: 'Hi! I’d like to reserve a table at Super Machi.', msgPrivado: 'Hi! I’d like to share something about my visit to Super Machi:', enMesa: (n) => `You're at table ${n}`,
     mesero: 'Show my server', vaciar: 'Clear', nota: 'Note for the kitchen (optional)', notaEj: 'No onion, medium…', paraMesero: 'For your server', volver: 'Back to the menu',
     seAnoto: (n) => `Added: ${n}`, seQuito: (n) => `Removed: ${n}`, deshacer: 'Undo', anterior: 'Previous dish', siguiente: 'Next dish', platos: (n) => (n === 1 ? '1 item' : `${n} items`),
     pausa: 'Pause video', play: 'Play video', ahora: 'Now', hoyDesde: (h) => `Today from ${h}`, arriba: 'Back to top',
@@ -104,6 +115,14 @@ const ICONO = {
   arriba: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico ico--lleno ico--pausa"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico ico--lleno ico--play"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 15.9a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  estrella: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico ico--lleno"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9Z"/></svg>',
+  tarjeta: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 14.5h4"/></svg>',
+  boleto: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z"/><path d="M14 6.5v11" stroke-dasharray="1.6 2"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 19.5l1.1-3.9A8 8 0 1 1 20 11.5Z"/></svg>',
+  camara: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+  flecha: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   pedido: '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M7 3.5h10a1 1 0 0 1 1 1V20l-2.5-1.6L13 20l-2.5-1.6L8 20 6 18.6V4.5a1 1 0 0 1 1-1Z"/><path d="M9.5 8h5M9.5 11.5h5"/></svg>',
 };
 
@@ -207,13 +226,27 @@ const JS = fs.readFileSync(path.join(RAIZ, 'menu/menu.js'), 'utf8');
 const VIDEOS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'web/public/media/supermachi/videos.json'), 'utf8'));
 const ESCENA = VIDEOS.escena;
 
-// el club de Pleamar: tarjeta en Apple/Google Wallet. Solo aparece con club.activo (el enlace tiene que funcionar).
-function club(l) {
-  const c = carta.club;
-  if (!c?.activo || !c.url) return '';
-  const t = T[l];
-  return `<section class="club" aria-labelledby="t-club"><div class="club__texto"><h2 class="club__titulo" id="t-club">${esc(c.nombre?.[l] || t.club)}</h2><p>${esc(c.texto?.[l] || t.clubTexto)}</p></div>
-  <a class="boton club__boton" href="${esc(c.url)}" data-club>${t.clubBoton}</a></section>`;
+// la casa: lo primero que ve quien toca la etiqueta NFC o escanea el QR (como el porta-menú de las referencias de
+// Juan del 2026-12-01). Cada pieza sale de carta.casa / carta.club y se apaga si su dato está vacío. La reseña pública y
+// el mensaje privado se ofrecen a todos por igual (nada de filtrar quién llega a Google).
+function casa(l) {
+  const c = carta.casa || {}; const t = T[l]; const k = carta.club;
+  const wa = (txt) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+  const ext = 'target="_blank" rel="noopener"';
+  const tile = (cls, href, ico, titulo, sub, extra = '') => `<li class="casa__item${cls}"><a class="casa__enlace" href="${esc(href)}" ${ext}${extra}><span class="casa__ico">${ico}</span><span class="casa__txt"><b>${titulo}</b><span>${sub}</span></span>${ICONO.flecha}</a></li>`;
+  const items = [];
+  if (c.wifi?.red) items.push(`<li class="casa__item casa__item--ancho casa__item--wifi"><div class="casa__enlace"><span class="casa__ico">${ICONO.wifi}</span><span class="casa__txt"><b>${t.wifi}</b><span>${esc(c.wifi.red)}${c.wifi.clave ? '' : ` · ${t.wifiAbierta}`}</span></span>${c.wifi.clave ? `<button class="boton casa__copiar" type="button" data-copiar="${esc(c.wifi.clave)}" data-copiado="${t.claveCopiada}">${t.copiarClave}</button>` : ''}</div></li>`);
+  if (c.google_place_id) items.push(tile(' casa__item--ancho casa__item--resena', `https://search.google.com/local/writereview?placeid=${c.google_place_id}`, ICONO.estrella, t.resena, t.resenaSub, ' data-casa="resena"'));
+  if (k?.activo && k.url) items.push(tile(' casa__item--ancho casa__item--club', k.url, ICONO.tarjeta, esc(k.nombre?.[l] || t.club), t.clubSub, ' data-club data-casa="club"'));
+  items.push(tile('', `${URL_WEB}${l === 'en' ? '/en/shows/' : '/eventos/'}`, ICONO.boleto, t.shows, t.showsSub, ' data-casa="shows"'));
+  items.push(tile('', wa(t.msgReservar), ICONO.chat, t.reservarCorto, t.reservarSub, ' data-casa="reservar"'));
+  if (c.instagram) items.push(tile('', `https://www.instagram.com/${c.instagram}/`, ICONO.camara, 'Instagram', `@${esc(c.instagram)}`, ' data-casa="instagram"'));
+  if (c.mapa) items.push(tile('', c.mapa, ICONO.pin, t.llegar, t.llegarSub, ' data-casa="mapa"'));
+  return `<section class="casa" aria-labelledby="t-casa">
+  <div class="casa__cabeza"><h2 class="casa__titulo" id="t-casa">${t.casa}</h2><p class="casa__mesa" data-casa-mesa hidden></p></div>
+  <ul class="casa__lista" role="list">${items.join('')}</ul>
+  <p class="casa__privado"><a href="${esc(wa(t.msgPrivado))}" ${ext} data-casa="privado" data-wa-texto="${esc(t.msgPrivado)}">${t.privado}</a></p>
+</section>`;
 }
 
 // las promociones: el «ahora» lo calcula menu.js con la hora de Miami a partir de promo.cuando (días y horas de su texto)
@@ -274,8 +307,8 @@ function pagina(l) {
 </header>
 <main id="carta">
   ${escena(l)}
+  ${casa(l)}
   ${promos(l)}
-  ${club(l)}
   <div class="barra" id="carta-inicio" data-barra>
     <div class="barra__fila">
       <button class="redondo barra__boton" type="button" data-abrir-secciones aria-haspopup="dialog" aria-label="${t.seccionesBoton}">${ICONO.secciones}</button>
@@ -296,7 +329,7 @@ function pagina(l) {
   <p class="pie__aviso" id="aviso-crudo">${hayCrudo ? '* ' : ''}${esc(tx(carta.avisos.crudo, l))}</p>
   ${hayRef ? `<p class="pie__aviso">${t.notaRef}</p>` : ''}
   <ul class="pie__acciones" role="list">
-    <li><a class="boton" href="https://wa.me/${WHATSAPP}">${t.reservar}</a></li>
+    <li><a class="boton" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t.msgReservar)}">${t.reservar}</a></li>
     <li><a class="boton boton--linea" href="${URL_WEB}${l === 'en' ? '/en/' : '/'}">${t.web}</a></li>
     <li><a class="boton boton--linea" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent('Super Machi Restaurant ' + DIRECCION)}">${t.como}</a></li>
   </ul>
@@ -345,7 +378,7 @@ function pagina(l) {
 </dialog>
 
 ${panelSecciones(l)}
-<script type="application/json" id="textos">${JSON.stringify({ seAnoto: t.seAnoto('{n}'), seQuito: t.seQuito('{n}'), anotado: t.anotado('{n}'), resultados: t.resultados(2).replace('2', '{n}'), resultado1: t.resultados(1), platos: t.platos(2).replace('2', '{n}'), plato1: t.platos(1), mesa: t.mesa, enMesa: t.enMesa('{n}'), anotarBoton: t.anotarBoton, ahora: t.ahora, hoyDesde: t.hoyDesde('{h}'), quitar: t.quitar, anotar: t.anotar, lang: l }).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="textos">${JSON.stringify({ seAnoto: t.seAnoto('{n}'), seQuito: t.seQuito('{n}'), anotado: t.anotado('{n}'), resultados: t.resultados(2).replace('2', '{n}'), resultado1: t.resultados(1), platos: t.platos(2).replace('2', '{n}'), plato1: t.platos(1), mesa: t.mesa, enMesa: t.enMesa('{n}'), mesaN: t.mesaN('{n}'), desdeMesa: t.desdeMesa('{n}'), anotarBoton: t.anotarBoton, ahora: t.ahora, hoyDesde: t.hoyDesde('{h}'), quitar: t.quitar, anotar: t.anotar, lang: l }).replace(/</g, '\\u003c')}</script>
 <script>${JS}</script>
 </body>
 </html>`;

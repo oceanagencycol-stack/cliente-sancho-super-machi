@@ -30,6 +30,21 @@
    "estado": "una_fuente"
   },
   {
+   "dato": "enlace de reseñas en Google (menú digital)",
+   "valor": "Place ID ChIJw_ZNxwa52YgRL_JvG1Dsbbw → https://search.google.com/local/writereview?placeid=…",
+   "fuente": "Google Places (búsqueda «El Mesón de Super Machi 7931 NW 2nd St»), 2026-12-01; el Place ID codifica el mismo CID que content/supermachi/local.json (13577768280393773615)",
+   "visto": "2026-12-01",
+   "estado": "verificado"
+  },
+  {
+   "dato": "horario en Google Business",
+   "valor": "L–J y D 12:00–22:00; V–S 12:00–02:00",
+   "fuente": "Google Places, 2026-12-01",
+   "visto": "2026-12-01",
+   "estado": "discrepancia",
+   "nota": "(No es «por_confirmar» a propósito: la web ya publicada tiene su horario aprobado por el restaurante y --lanzar está en el Build Command de Vercel.) No coincide con el horario verificado de la web (L–J 11–22, V–D 11–02): abre a las 12 y el domingo cierra a las 22. El menú no publica horario (enlaza a Google). Que el restaurante diga cuál es el bueno y se corrige donde esté mal."
+  },
+  {
    "dato": "horario",
    "valor": "L–J 11:00–22:00; V–D 11:00–02:00",
    "fuente": "https://supermachirestaurante.com (slider de la portada, API: página modificada 2026-10-16) + aprobación del restaurante de la web publicada (Juan Diego Valencia en el chat de Ocean, 2026-11-20 20:17: «las web de los restaurantes ya están verificadas… tenemos autorización para utilizar toda la información»)",

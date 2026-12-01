@@ -88,13 +88,32 @@ h1,h2,h3,p,figure{margin:0}
 .promo__titulo{font:800 1.12rem/1.05 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--crema)}
 .promo p:last-child{margin-top:.35rem;color:#DCCDB6;font-size:.92rem;line-height:1.45}
 
-/* ---------- el club (Pleamar · Wallet) ---------- */
-.club{max-width:var(--ancho);margin:.9rem auto 0;padding:0 var(--lado);display:grid;gap:.75rem}
-.club__texto{padding:1rem;background:linear-gradient(135deg,#2a1510,#1c100c);border:1px solid var(--junta);border-radius:4px}
-.club__titulo{font:700 1.35rem/1.1 var(--serif)}
-.club__texto p{margin-top:.3rem;color:var(--humo);font-size:.92rem}
-.club__boton{justify-content:center}
-@media (min-width:40rem){.club{grid-template-columns:1fr auto;align-items:center}}
+/* ---------- la casa: bienvenida de quien llega por la etiqueta NFC o el QR ---------- */
+.casa{max-width:var(--ancho);margin:0 auto;padding:1.1rem var(--lado) .2rem}
+.casa__cabeza{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.7rem}
+.casa__titulo{font:700 1.3rem/1.1 var(--serif);color:var(--crema)}
+.casa__mesa{flex:none;font:800 .78rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--noche);background:var(--brasa);padding:.4rem .6rem;border-radius:3px}
+.casa__lista{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.casa__item--ancho{grid-column:1/-1}
+.casa__enlace{display:flex;align-items:center;gap:.7rem;min-height:3.6rem;height:100%;padding:.7rem .75rem;border:1px solid var(--junta);border-radius:4px;background:linear-gradient(140deg,var(--muro-2),var(--muro) 65%);color:var(--crema);text-decoration:none;transition:border-color .2s,transform .2s var(--suave)}
+a.casa__enlace:active{transform:scale(.98)}
+@media (hover:hover){a.casa__enlace:hover{border-color:#5a3a2c}}
+.casa__ico{display:grid;place-items:center;flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:rgba(242,230,208,.07);color:var(--brasa)}
+.casa__txt{display:grid;gap:.12rem;flex:1;min-width:0;align-content:start}
+.casa__txt b{font-weight:700;font-size:.95rem;line-height:1.2}
+.casa__txt span{color:var(--humo);font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
+.casa__enlace>.ico:last-child{width:1rem;height:1rem;color:var(--humo);opacity:.7}
+.casa__item:not(.casa__item--ancho) .casa__enlace>.ico:last-child{display:none}
+.casa__item:not(.casa__item--ancho) .casa__enlace{flex-direction:column;align-items:flex-start;gap:.55rem;padding:.8rem}
+.casa__item:not(.casa__item--ancho) .casa__ico{width:2.1rem;height:2.1rem}
+.casa__item--resena .casa__enlace{border-color:rgba(247,146,43,.45);background:linear-gradient(120deg,#3A1E12,var(--muro) 70%)}
+.casa__item--resena .casa__ico{background:var(--brasa);color:var(--noche)}
+.casa__item--club .casa__ico{background:var(--rojo);color:var(--crema)}
+.casa__item--wifi .casa__enlace{padding-right:.6rem}
+.casa__copiar{flex:none;min-height:2.6rem;padding:0 .9rem;font-size:.88rem}
+.casa__privado{margin-top:.75rem;text-align:center;font-size:.86rem}
+.casa__privado a{color:var(--humo);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(185,165,146,.45)}
+@media (min-width:48rem){.casa__lista{grid-template-columns:repeat(4,1fr)}.casa__item--ancho{grid-column:span 2}}
 
 /* ---------- barra fija: secciones, índice y buscador ---------- */
 .barra{position:sticky;top:0;z-index:20;margin-top:1.25rem;background:rgba(21,13,11,.9);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--junta)}
