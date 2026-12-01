@@ -17,6 +17,10 @@ desde el QR de las mesas.
   **reservar** por WhatsApp, **Instagram**, **cómo llegar** (Google Maps, con su horario) y «¿Algo que mejorar? Cuéntanos en
   privado» (WhatsApp con la mesa). La reseña y el mensaje privado se ofrecen a todos por igual: no se filtra quién va a
   Google. Se configura en `casa` de `carta.json`; el WiFi sale solo cuando `casa.wifi.red` tiene valor.
+- **Reseña de una sola vez (desde el 2026-12-01):** el botón de reseña abre una hoja donde el cliente la escribe (queda en su
+  teléfono) y «Publicar en Google» la copia y abre el formulario de Google: allá solo la pega y elige las estrellas. Si se
+  agregan sitios en `casa.otras_resenas`, la misma reseña se copia también para esos. A los 40 minutos de abrir la carta en
+  la mesa sale, una sola vez por visita, «¿Cómo estuvo todo?» con «Dejar reseña». Aquí no se califica ni se filtra a nadie.
 - **La cocina primero:** abre con el video de la cocina de la portada de la web (el mismo de `web/public/media/supermachi/video`,
   que el build copia a `/video/`) y el letrero dice qué plato se ve. El clip se pide después de cargar la página, solo en
   pantalla y nunca con movimiento reducido ni ahorro de datos; siempre tiene pausa.

@@ -93,6 +93,14 @@ with sync_playwright() as p:
     priv = pg.locator('[data-casa="privado"]').get_attribute('href') or ''
     comprobar(priv.startswith('https://wa.me/') and 'mesa%2012' in priv and '+' not in priv, 'el mensaje privado no lleva la mesa o codifica mal los espacios')
     comprobar(pg.locator('.casa [data-casa]').count() >= 5, 'faltan accesos en la bienvenida')
+    print('reseña: se escribe una vez y se copia')
+    pg.click('[data-casa="resena"]'); pg.wait_for_timeout(500)
+    comprobar(pg.evaluate("document.querySelector('[data-resena]').open"), 'la reseña no abre su hoja')
+    comprobar('writereview?placeid=' in (pg.locator('[data-resena] [data-resena-ir]').first.get_attribute('href') or ''), 'el botón de la hoja no va a Google')
+    pg.fill('[data-resena-texto]', 'Prueba de QA')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    comprobar(pg.evaluate("localStorage.getItem('supermachi-menu:resena')") == 'Prueba de QA', 'el texto de la reseña no se guarda en el teléfono')
+    pg.evaluate("localStorage.removeItem('supermachi-menu:resena')")
     for a in pg.locator('.casa a[href^="http"]').all():
         comprobar(a.get_attribute('target') == '_blank', 'un enlace de la bienvenida no abre aparte (se perdería la carta)')
 

@@ -5,6 +5,7 @@ Escribe en menu/nfc/:
   - tarjetas-nfc-mesas-4x6in.pdf ..... la misma, una página por mesa, con el número de mesa y un QR que también anota la mesa
   - sticker-toca-aqui-2in.svg / .png . sticker redondo de 2 in para poner ENCIMA de una etiqueta pegada directo en la mesa
   - hoja-stickers-carta.pdf .......... 12 stickers en una hoja carta (8.5×11 in) con guía de corte, para papel adhesivo
+  - tarjetas-resena-cuenta.pdf ....... 10 tarjetitas de 3.5×2 in por hoja carta, para el porta-cuentas: QR directo a la reseña de Google
   - *-vista.png ...................... vistas para revisar
 Cada QR se comprueba con zxing-cpp (también pequeño). Las direcciones son las fijas de Ocean (qr.oceanindustries.com.co),
 que redirigen al menú: lo impreso no cambia aunque cambie el destino.
@@ -20,6 +21,7 @@ DESDE = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 BASE = 'https://qr.oceanindustries.com.co/supermachi'
 URL_GENERICA = BASE                     # 307 → menú con ?src=qr-mesa
 URL_MESA = BASE + '/m/{}'               # 307 → menú con ?src=qr-mesa&mesa=N (la etiqueta NFC usa /supermachi/N)
+URL_RESENA = BASE + '/resena'           # 307 → formulario de reseña de Google (tarjetita para el porta-cuentas)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(RAIZ, 'menu/nfc')
 TINTA = '#150D0B'; ROJO = '#BC2D27'; BRASA = '#F7922B'; CREMA = '#F2E6D0'; CAFE = '#5a3a2e'
@@ -59,7 +61,8 @@ def tarjeta(qr, url_txt, mesa=None):
 <div class="cabeza"><div class="logo">{LOGO}</div>{badge}</div>
 <div class="toque"><div class="circulo">{TOQUE}<span>Toca aquí</span></div>
 <h1>Acerca tu celular<small>Tap your phone here</small></h1>
-<p class="lista">La carta con fotos · las promos de hoy · los shows · reservas</p></div>
+<p class="lista">La carta con fotos · las promos de hoy · los shows · reservas</p>
+<p class="resena"><span class="estrellas">★★★★★</span> ¿Te gustó? Déjanos tu reseña en Google<small>Enjoyed it? Leave us a Google review</small></p></div>
 <div class="alt"><div class="qr">{qr}</div><p><b>¿No te abre?</b> Escanea el código con la cámara.<br><span>No luck? Scan the code.</span><em>{url_txt}</em></p></div>
 <p class="pie">7931 NW 2nd St, Miami · 305-266-3226</p></section>"""
 
@@ -71,12 +74,15 @@ CSS_TARJETA = f"""@page{{size:4in 6in;margin:0}}
 .mesa small{{display:block;font-size:.1in;letter-spacing:.14em;margin-top:.03in;opacity:.85}}
 .mesa--vacia{{background:none;padding:0}}
 .toque{{display:flex;flex-direction:column;align-items:center;text-align:center}}
-.circulo{{position:relative;width:1.55in;height:1.55in;border-radius:50%;border:.035in dashed {ROJO};background:#fff;display:grid;place-items:center;box-shadow:0 0 0 .09in {CREMA},0 0 0 .115in rgba(188,45,39,.25)}}
+.circulo{{position:relative;width:1.4in;height:1.4in;border-radius:50%;border:.035in dashed {ROJO};background:#fff;display:grid;place-items:center;box-shadow:0 0 0 .09in {CREMA},0 0 0 .115in rgba(188,45,39,.25)}}
 .circulo svg{{width:.85in;height:.85in;margin-top:-.16in}}
 .circulo span{{position:absolute;bottom:.2in;font-family:D;font-weight:800;font-size:.13in;letter-spacing:.14em;text-transform:uppercase;color:{ROJO}}}
-h1{{margin-top:.17in;font-family:S;font-weight:700;font-size:.34in;line-height:1;letter-spacing:-.02em}}
+h1{{margin-top:.14in;font-family:S;font-weight:700;font-size:.32in;line-height:1;letter-spacing:-.02em}}
 h1 small{{display:block;font-family:T;font-weight:400;font-size:.14in;margin-top:.05in;color:{CAFE};letter-spacing:0}}
 .lista{{margin-top:.1in;font-size:.115in;color:{CAFE}}}
+.resena{{margin-top:.09in;padding:.06in .12in;border-radius:.05in;background:{TINTA};color:{CREMA};font-weight:700;font-size:.118in;line-height:1.25}}
+.resena .estrellas{{color:{BRASA};letter-spacing:.02em;margin-right:.03in}}
+.resena small{{display:block;font-weight:400;font-size:.095in;opacity:.8}}
 .alt{{display:flex;align-items:center;gap:.14in;padding:.1in;background:#fff;border-radius:.06in;border:1px solid rgba(21,13,11,.12)}}
 .qr svg{{width:1.08in;height:1.08in;display:block}}
 .alt p{{font-size:.118in;line-height:1.3;color:{TINTA}}} .alt span{{color:{CAFE}}}
@@ -134,6 +140,23 @@ with sync_playwright() as p:
     page.set_content(html(CSS_STICKER + hoja, f'<div class="h">{celdas}</div><p class="n">Súper Machi · stickers «Toca aquí» de 2 in · cortar por la línea punteada · van encima de la etiqueta NFC</p>')); page.wait_for_timeout(300)
     page.pdf(path=os.path.join(OUT, 'hoja-stickers-carta.pdf'), width='8.5in', height='11in', print_background=True)
     vista('hoja-stickers-carta', 8.5, 11)
+
+    # 5. tarjetitas para el porta-cuentas (3.5×2 in, 10 por hoja carta): QR directo a escribir la reseña en Google
+    q = qr_svg(URL_RESENA)
+    tj = f'''<div class="tj"><div class="tj__t"><div class="tj__logo">{LOGO}</div><p class="tj__e">★★★★★</p><h2>¿Te gustó?<br>Cuéntalo en Google</h2>
+<p class="tj__s">Escanea, elige las estrellas y escribe lo que quieras. ¡Gracias!<br><span>Enjoyed it? Scan to leave a Google review.</span></p></div><div class="tj__qr">{q}</div></div>'''
+    css_tj = f'''@page{{size:8.5in 11in;margin:0}} body{{background:#fff}}
+.h{{width:8.5in;height:11in;display:grid;grid-template-columns:repeat(2,3.5in);grid-auto-rows:2in;gap:0;justify-content:center;align-content:center}}
+.tj{{width:3.5in;height:2in;display:flex;align-items:center;gap:.14in;padding:.16in .18in;background:{CREMA};border:.04in solid {ROJO};outline:1px dashed #bbb;position:relative}}
+.tj__t{{flex:1;min-width:0}} .tj__logo svg{{width:.78in;height:auto;display:block}}
+.tj__e{{color:{BRASA};font-size:.14in;letter-spacing:.03em;margin-top:.04in}}
+.tj h2{{font-family:S;font-weight:700;font-size:.17in;line-height:1.05;margin-top:.02in}}
+.tj__s{{font-size:.075in;line-height:1.3;color:{CAFE};margin-top:.05in}} .tj__s span{{opacity:.85}}
+.tj__qr{{flex:none;background:#fff;padding:.03in;border-radius:.04in}} .tj__qr svg{{width:1.22in;height:1.22in;display:block}}'''
+    page.set_content(html(css_tj, '<div class="h">' + tj * 10 + '</div>')); page.wait_for_timeout(300)
+    page.pdf(path=os.path.join(OUT, 'tarjetas-resena-cuenta.pdf'), width='8.5in', height='11in', print_background=True)
+    page.set_content(html(css_tj.replace('@page{size:8.5in 11in;margin:0}', '') + 'body{background:#fff}', tj)); page.wait_for_timeout(200)
+    vista('tarjeta-resena-cuenta', 3.5, 2, URL_RESENA)
     b.close()
 
 print(f'{MESAS} tarjetas por mesa (de la {DESDE} a la {DESDE + MESAS - 1}) →', os.path.relpath(OUT, RAIZ))

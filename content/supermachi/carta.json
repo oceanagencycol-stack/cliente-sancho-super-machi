@@ -62,6 +62,8 @@
    "clave": "",
    "nota": "WiFi de clientes: lo da el restaurante (pendiente al 2026-12-01). Con red vacía no se muestra; con clave vacía dice «red abierta»."
   },
+  "otras_resenas": [],
+  "otras_resenas_nota": "Otros sitios donde se copia la misma reseña, como [{\"nombre\": \"Facebook\", \"url\": \"https://…\"}]. Al 2026-12-01: Facebook tiene las reseñas apagadas en la página; Tripadvisor sin ficha encontrada; Yelp no se pide (sus reglas prohíben pedir reseñas).",
   "instagram": "supermachi_miami",
   "mapa": "https://www.google.com/maps?cid=13577768280393773615"
  },

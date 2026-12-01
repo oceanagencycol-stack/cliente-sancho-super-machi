@@ -78,6 +78,7 @@ const T = {
     casa: 'Bienvenidos a la casa', wifi: 'WiFi gratis', wifiAbierta: 'Red abierta, sin clave', copiarClave: 'Copiar clave', claveCopiada: 'Clave del WiFi copiada',
     resena: '¿Te gustó? Déjanos tu reseña', resenaSub: 'En Google, toma 30 segundos', clubSub: 'Tu tarjeta en Apple o Google Wallet',
     shows: 'Cena con show', showsSub: 'La cartelera del mes', reservarCorto: 'Reservar', reservarSub: 'Por WhatsApp', igSub: 'Síguenos en Instagram', llegar: 'Cómo llegar', llegarSub: 'Mapa y horario',
+    resenaTitulo: '¿Cómo estuvo todo?', resenaTexto: 'Escríbela una sola vez aquí. Al tocar «Publicar en Google» la copiamos: allá solo la pegas y eliges las estrellas.', resenaCampo: 'Tu reseña', resenaEj: '¿Qué pediste? ¿Qué tal la atención, la música, el ambiente?', resenaGoogle: 'Publicar en Google', resenaOtras: 'La misma reseña, también en:', resenaCopiada: (n) => `Reseña copiada: pégala en ${n}`, resenaNota: 'Lo que escribas es tuyo y se publica tal cual, con tu cuenta.', recordar: '¿Cómo estuvo todo? Tu reseña en Google nos ayuda mucho.', recordarBoton: 'Dejar reseña',
     privado: '¿Algo que mejorar? Cuéntanos en privado', msgReservar: 'Hola, quiero reservar una mesa en Súper Machi.', msgPrivado: 'Hola, quiero comentarles algo de mi visita a Súper Machi:', enMesa: (n) => `Estás en la mesa ${n}`,
     mesero: 'Enseñar al mesero', vaciar: 'Vaciar', nota: 'Nota para la cocina (opcional)', notaEj: 'Sin cebolla, término medio…', paraMesero: 'Para el mesero', volver: 'Volver a la carta',
     seAnoto: (n) => `Anotado: ${n}`, seQuito: (n) => `Quitado: ${n}`, deshacer: 'Deshacer', anterior: 'Plato anterior', siguiente: 'Plato siguiente', platos: (n) => (n === 1 ? '1 plato' : `${n} platos`),
@@ -95,6 +96,7 @@ const T = {
     casa: 'Welcome to the house', wifi: 'Free WiFi', wifiAbierta: 'Open network, no password', copiarClave: 'Copy password', claveCopiada: 'WiFi password copied',
     resena: 'Enjoyed it? Leave us a review', resenaSub: 'On Google, takes 30 seconds', clubSub: 'Your card in Apple or Google Wallet',
     shows: 'Dinner & show', showsSub: 'This month’s lineup', reservarCorto: 'Book', reservarSub: 'On WhatsApp', igSub: 'Follow us on Instagram', llegar: 'Directions', llegarSub: 'Map & hours',
+    resenaTitulo: 'How was everything?', resenaTexto: 'Write it once here. When you tap «Post on Google» we copy it: there you just paste it and pick the stars.', resenaCampo: 'Your review', resenaEj: 'What did you order? How were the service, the music, the vibe?', resenaGoogle: 'Post on Google', resenaOtras: 'Post the same review on:', resenaCopiada: (n) => `Review copied: paste it on ${n}`, resenaNota: 'What you write is yours and is posted as is, from your account.', recordar: 'How was everything? A Google review helps us a lot.', recordarBoton: 'Leave a review',
     privado: 'Anything we could do better? Tell us privately', msgReservar: 'Hi! I’d like to reserve a table at Super Machi.', msgPrivado: 'Hi! I’d like to share something about my visit to Super Machi:', enMesa: (n) => `You're at table ${n}`,
     mesero: 'Show my server', vaciar: 'Clear', nota: 'Note for the kitchen (optional)', notaEj: 'No onion, medium…', paraMesero: 'For your server', volver: 'Back to the menu',
     seAnoto: (n) => `Added: ${n}`, seQuito: (n) => `Removed: ${n}`, deshacer: 'Undo', anterior: 'Previous dish', siguiente: 'Next dish', platos: (n) => (n === 1 ? '1 item' : `${n} items`),
@@ -236,7 +238,7 @@ function casa(l) {
   const tile = (cls, href, ico, titulo, sub, extra = '') => `<li class="casa__item${cls}"><a class="casa__enlace" href="${esc(href)}" ${ext}${extra}><span class="casa__ico">${ico}</span><span class="casa__txt"><b>${titulo}</b><span>${sub}</span></span>${ICONO.flecha}</a></li>`;
   const items = [];
   if (c.wifi?.red) items.push(`<li class="casa__item casa__item--ancho casa__item--wifi"><div class="casa__enlace"><span class="casa__ico">${ICONO.wifi}</span><span class="casa__txt"><b>${t.wifi}</b><span>${esc(c.wifi.red)}${c.wifi.clave ? '' : ` · ${t.wifiAbierta}`}</span></span>${c.wifi.clave ? `<button class="boton casa__copiar" type="button" data-copiar="${esc(c.wifi.clave)}" data-copiado="${t.claveCopiada}">${t.copiarClave}</button>` : ''}</div></li>`);
-  if (c.google_place_id) items.push(tile(' casa__item--ancho casa__item--resena', `https://search.google.com/local/writereview?placeid=${c.google_place_id}`, ICONO.estrella, t.resena, t.resenaSub, ' data-casa="resena"'));
+  if (c.google_place_id) items.push(tile(' casa__item--ancho casa__item--resena', `https://search.google.com/local/writereview?placeid=${c.google_place_id}`, ICONO.estrella, t.resena, t.resenaSub, ' data-casa="resena" data-abrir-resena'));
   if (k?.activo && k.url) items.push(tile(' casa__item--ancho casa__item--club', k.url, ICONO.tarjeta, esc(k.nombre?.[l] || t.club), t.clubSub, ' data-club data-casa="club"'));
   items.push(tile('', `${URL_WEB}${l === 'en' ? '/en/shows/' : '/eventos/'}`, ICONO.boleto, t.shows, t.showsSub, ' data-casa="shows"'));
   items.push(tile('', wa(t.msgReservar), ICONO.chat, t.reservarCorto, t.reservarSub, ' data-casa="reservar"'));
@@ -247,6 +249,25 @@ function casa(l) {
   <ul class="casa__lista" role="list">${items.join('')}</ul>
   <p class="casa__privado"><a href="${esc(wa(t.msgPrivado))}" ${ext} data-casa="privado" data-wa-texto="${esc(t.msgPrivado)}">${t.privado}</a></p>
 </section>`;
+}
+
+// la reseña: se escribe una vez y se copia al abrir Google (o los otros sitios de casa.otras_resenas). Las estrellas las
+// elige el cliente en Google; aquí no se califica ni se filtra a nadie. Más el recordatorio de fin de comida (menu.js).
+const GOOGLE_RESENA = carta.casa?.google_place_id ? `https://search.google.com/local/writereview?placeid=${carta.casa.google_place_id}` : '';
+function resenaHoja(l) {
+  if (!GOOGLE_RESENA) return '';
+  const t = T[l]; const otras = (carta.casa.otras_resenas || []).filter((o) => o?.nombre && /^https:\/\//.test(o.url || ''));
+  const ir = (href, nombre, cls, txt) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener" data-resena-ir data-copiado="${esc(t.resenaCopiada(nombre))}">${txt}</a>`;
+  return `<dialog class="hoja hoja--resena" data-resena aria-labelledby="resena-t">
+  <div class="hoja__asa" data-asa aria-hidden="true"></div>
+  <div class="hoja__cabeza"><h2 id="resena-t">${t.resenaTitulo}</h2><button class="redondo" type="button" data-cerrar aria-label="${t.cerrar}">${ICONO.cerrar}</button></div>
+  <p class="resena__texto">${t.resenaTexto}</p>
+  <label class="campo"><span>${t.resenaCampo}</span><textarea rows="5" maxlength="2000" placeholder="${t.resenaEj}" data-resena-texto></textarea></label>
+  ${ir(GOOGLE_RESENA, 'Google', 'boton boton--grande resena__google', `${ICONO.estrella}${t.resenaGoogle}`)}
+  ${otras.length ? `<p class="resena__otras-t">${t.resenaOtras}</p><ul class="resena__otras" role="list">${otras.map((o) => `<li>${ir(o.url, o.nombre, 'boton boton--linea', esc(o.nombre))}</li>`).join('')}</ul>` : ''}
+  <p class="resena__nota">${t.resenaNota}</p>
+</dialog>
+<div class="recordar" data-recordar hidden><p>${t.recordar}</p><button class="boton" type="button" data-abrir-resena>${t.recordarBoton}</button><button class="redondo recordar__cerrar" type="button" data-recordar-cerrar aria-label="${t.cerrar}">${ICONO.cerrar}</button></div>`;
 }
 
 // las promociones: el «ahora» lo calcula menu.js con la hora de Miami a partir de promo.cuando (días y horas de su texto)
@@ -357,6 +378,7 @@ function pagina(l) {
   </div>
 </dialog>
 
+${resenaHoja(l)}
 <dialog class="hoja hoja--pedido" data-pedido aria-labelledby="pedido-t">
   <div class="hoja__asa" data-asa aria-hidden="true"></div>
   <div class="hoja__cabeza"><h2 id="pedido-t">${t.pedido}</h2><button class="redondo" type="button" data-cerrar aria-label="${t.cerrar}">${ICONO.cerrar}</button></div>

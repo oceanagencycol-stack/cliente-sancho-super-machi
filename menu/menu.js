@@ -285,6 +285,31 @@
     for (const a of $$('[data-wa-texto]')) a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(a.dataset.waTexto + (m ? ' ' + fmt(TX.desdeMesa, m) : ''));
   };
   pintaCasa(); mesa.addEventListener('input', pintaCasa);
+  // la reseña: se escribe una vez (queda en el teléfono) y se copia al abrir Google u otro sitio
+  const resena = $('[data-resena]');
+  if (resena) {
+    const rTxt = $('[data-resena-texto]'); const CR = 'supermachi-menu:resena';
+    try { rTxt.value = localStorage.getItem(CR) || ''; } catch {}
+    rTxt.addEventListener('input', () => { try { localStorage.setItem(CR, rTxt.value); } catch {} });
+    for (const a of $$('[data-abrir-resena]')) a.addEventListener('click', (e) => { e.preventDefault(); $('[data-recordar]').hidden = true; abrirHoja(resena); });
+    for (const a of $$('[data-resena-ir]')) a.addEventListener('click', () => {
+      const v = rTxt.value.trim();
+      if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(() => avisar(a.dataset.copiado)).catch(() => {});
+    });
+    // el recordatorio de fin de comida: una vez por visita, 40 minutos después de abrir la carta en la mesa
+    const CL = 'supermachi-menu:llegada'; const ahora = Date.now();
+    let llegada = null; try { llegada = JSON.parse(localStorage.getItem(CL) || 'null'); } catch {}
+    if (!llegada || ahora - llegada.t > 12 * 3600e3) { llegada = { t: ahora, visto: false }; try { localStorage.setItem(CL, JSON.stringify(llegada)); } catch {} }
+    const recordar = $('[data-recordar]');
+    const enMesa = () => !!mesa.value.trim() || /mesa|nfc/.test(sessionStorage.getItem('supermachi-menu:src') || new URLSearchParams(location.search).get('src') || '');
+    const toca = () => {
+      if (llegada.visto || document.hidden || Date.now() - llegada.t < 40 * 60e3 || !enMesa() || document.querySelector('dialog[open]')) return;
+      llegada.visto = true; try { localStorage.setItem(CL, JSON.stringify(llegada)); } catch {}
+      recordar.hidden = false;
+    };
+    $('[data-recordar-cerrar]').addEventListener('click', () => { recordar.hidden = true; });
+    setInterval(toca, 30e3); document.addEventListener('visibilitychange', toca); setTimeout(toca, 1500);
+  }
   for (const b of $$('[data-copiar]')) b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copiar); avisar(b.dataset.copiado); }
     catch { avisar(b.dataset.copiar); }
