@@ -11,6 +11,9 @@ desde el QR de las mesas.
 
 ## Lo que hace el cliente en la mesa
 
+- **La llegada (desde el 2026-12-01):** quien entra por la etiqueta NFC o el QR (`src=nfc…` o `qr…`) ve primero un telón de
+  dos segundos: el logo sobre la noche con un resplandor de brasa, «Bienvenidos a la casa» y el sello «Mesa N»; después el
+  telón sube y aparece la cocina en video. Una vez por visita, se salta tocándolo y no sale con movimiento reducido.
 - **Bienvenidos a la casa (desde el 2026-12-01):** justo debajo del video, lo que el cliente busca al tocar la etiqueta o
   escanear (idea de las referencias de Juan): la **mesa** («Mesa 12»), el **WiFi** con «Copiar clave», **reseña en Google**
   (abre directo el formulario de reseña), el **club** (cuando `club.activo`), **cena con show** (cartelera de la web),

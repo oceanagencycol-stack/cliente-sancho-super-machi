@@ -73,7 +73,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 resultado' : `${n} resultados`), secciones: 'Secciones de la carta', seccionesBoton: 'Secciones', promos: 'Promociones', filtros: 'Filtrar la carta',
     fCompartir: 'Para compartir', fOferta: 'En la oferta', fHH: 'Happy hour',
     oferta: 'En la oferta', hh: 'Happy hour', personas: (n) => `${n} personas`, barril: 'También de barril', copa: 'Copa', botella: 'Botella',
-    referencia: 'Imagen de referencia', precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
+    referencia: 'Imagen de referencia', referenciaCorta: 'Referencia', bienvenidos: 'Bienvenidos a la casa', dias: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], hasta: (h) => `hasta las ${h}`, precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
     como: 'Cómo llegar', con: 'También:', cerrar: 'Cerrar', ver: 'Ver', firma: 'Especialidad de la casa', crudo: 'Ver el aviso sobre alimentos crudos al final de la carta',
     anotar: 'Anotar', quitar: 'Quitar uno', anotarBoton: 'Anotar en mi pedido', anotado: (n) => `${n} en tu pedido`, pedido: 'Mi pedido', verPedido: 'Ver pedido',
     pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', mesaN: (n) => `Mesa ${n}`, desdeMesa: (n) => `(mesa ${n})`,
@@ -91,7 +91,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 result' : `${n} results`), secciones: 'Menu sections', seccionesBoton: 'Sections', promos: 'Specials', filtros: 'Filter the menu',
     fCompartir: 'To share', fOferta: 'In the deal', fHH: 'Happy hour',
     oferta: 'In the deal', hh: 'Happy hour', personas: (n) => `serves ${n}`, barril: 'Also on draft', copa: 'Glass', botella: 'Bottle',
-    referencia: 'Reference image', precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
+    referencia: 'Reference image', referenciaCorta: 'Reference', bienvenidos: 'Welcome to the house', dias: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hasta: (h) => `until ${h}`, precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
     como: 'Directions', con: 'Also:', cerrar: 'Close', ver: 'See', firma: 'Signature dish', crudo: 'See the note on raw food at the end of the menu',
     anotar: 'Add', quitar: 'Remove one', anotarBoton: 'Add to my order', anotado: (n) => `${n} in your order`, pedido: 'My order', verPedido: 'View order',
     pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', mesaN: (n) => `Table ${n}`, desdeMesa: (n) => `(table ${n})`,
@@ -136,7 +136,7 @@ function img(p, l, variante, { eager = false } = {}) {
   const f = p.foto; const n = archivoFoto(f);
   const alt = esc(nombre(p, l));
   const pos = `${f.foco[0]}% ${f.foco[1]}%`;
-  const etiqueta = f.tipo === 'referencia' ? `<span class="foto__ref">${T[l].referencia}</span>` : '';
+  const etiqueta = f.tipo === 'referencia' ? `<span class="foto__ref" title="${T[l].referencia}"><span aria-hidden="true">${T[l].referenciaCorta}</span><span class="oculto">${T[l].referencia}</span></span>` : '';
   const carga = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   if (variante === 'ancha')
     return `<figure class="foto foto--ancha"><img src="/fotos/${n}-ancha.webp" srcset="/fotos/${n}-640.webp 640w, /fotos/${n}-ancha.webp 1280w" sizes="(min-width: 72rem) 22rem, 82vw" width="1280" height="720" alt="${alt}" ${carga} decoding="async" style="object-position:${pos}">${etiqueta}</figure>`;
@@ -276,10 +276,20 @@ function resenaHoja(l) {
 }
 
 // las promociones: el «ahora» lo calcula menu.js con la hora de Miami a partir de promo.cuando (días y horas de su texto)
+// «Lun–Vie · hasta las 4 p. m.»: los días seguidos se juntan con raya, los sueltos con punto
+const hora12 = (h, l) => { const [H, M] = h.split(':').map(Number); const ap = H >= 12 && H < 24 ? (l === 'en' ? 'pm' : 'p. m.') : (l === 'en' ? 'am' : 'a. m.'); const h12 = ((H + 11) % 12) + 1; return `${h12}${M ? ':' + String(M).padStart(2, '0') : ''} ${ap}`; };
+function selloPromo(c, l) {
+  if (!c?.dias?.length) return '';
+  const t = T[l]; const d = [...c.dias].sort((a, b) => a - b);
+  const seguidos = d.length > 2 && d.every((x, i) => i === 0 || x === d[i - 1] + 1);
+  const dias = seguidos ? `${t.dias[d[0]]}–${t.dias[d[d.length - 1]]}` : d.map((x) => t.dias[x]).join(' · ');
+  const horas = c.desde && c.hasta ? `${hora12(c.desde, l).replace(/ (p\. m\.|pm)$/, '')}–${hora12(c.hasta, l)}` : c.hasta ? t.hasta(hora12(c.hasta, l)) : '';
+  return `<p class="promo__sello"><b>${dias}</b>${horas ? `<span>${horas}</span>` : ''}</p>`;
+}
 function promos(l) {
   const ps = carta.promos || [];
   if (!ps.length) return '';
-  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista" tabindex="0" aria-label="${T[l].promos}">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}><p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
+  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista" tabindex="0" aria-label="${T[l].promos}">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}>${selloPromo(p.cuando, l)}<p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
 }
 
 function escena(l) {
@@ -326,6 +336,11 @@ function pagina(l) {
 <style>${CSS}</style>
 </head>
 <body>
+<div class="llegada" data-llegada aria-hidden="true"><div class="llegada__luz"></div><img class="llegada__logo" src="/marca/supermachi-logo-noche.svg" width="237" height="200" alt=""><p class="llegada__hola">${t.bienvenidos}</p><p class="llegada__mesa" data-llegada-mesa></p></div>
+<script>(()=>{try{const q=new URLSearchParams(location.search);const s=q.get('src')||'';const m=(q.get('mesa')||'').replace(/[^\\dA-Za-z-]/g,'').slice(0,4);
+if(!/^(nfc|qr)/.test(s)||sessionStorage.getItem('supermachi-menu:llegada')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+sessionStorage.setItem('supermachi-menu:llegada','1');document.documentElement.classList.add('llega');
+if(m)document.querySelector('[data-llegada-mesa]').textContent='${t.mesa} '+m;}catch(e){}})();</script>
 <a class="saltar" href="#carta-inicio">${l === 'en' ? 'Skip to the menu' : 'Ir a la carta'}</a>
 <header class="cabecera">
   <a class="cabecera__marca" href="${URL_WEB}${l === 'en' ? '/en/' : '/'}"><img src="/marca/supermachi-linea-noche.svg" width="137" height="80" alt="Super Machi Restaurant"></a>
@@ -421,7 +436,7 @@ fs.mkdirSync(path.join(DIST, 'fuentes'), { recursive: true });
 for (const f of ['machi-serif.woff2', 'machi-serif-italic.woff2', 'machi-text.woff2', 'machi-display.woff2'])
   fs.copyFileSync(path.join(RAIZ, 'web/public/fuentes', f), path.join(DIST, 'fuentes', f));
 fs.mkdirSync(path.join(DIST, 'marca'), { recursive: true });
-for (const f of ['supermachi-linea-noche.svg', 'supermachi-llama.svg'])
+for (const f of ['supermachi-linea-noche.svg', 'supermachi-llama.svg', 'supermachi-logo-noche.svg'])
   fs.copyFileSync(path.join(RAIZ, 'web/public/marca', f), path.join(DIST, 'marca', f));
 // el video de la cocina (póster AVIF/WebP y clip MP4/WebM, teléfono y escritorio)
 fs.mkdirSync(path.join(DIST, 'video'), { recursive: true });

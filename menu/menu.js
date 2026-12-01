@@ -71,6 +71,15 @@
     pintar(); setInterval(pintar, 60000);
   }
 
+  // ---------- la llegada: el telón se va solo (CSS) o al tocarlo; después se quita del todo
+  const llegada = $('[data-llegada]');
+  if (document.documentElement.classList.contains('llega') && llegada) {
+    const fin = () => { document.documentElement.classList.remove('llega', 'entro'); llegada.remove(); };
+    llegada.addEventListener('click', () => document.documentElement.classList.add('entro'));
+    llegada.addEventListener('animationend', (e) => { if (e.animationName === 'telon') fin(); });
+    setTimeout(fin, 3400);
+  } else llegada?.remove();
+
   // ---------- hojas (ficha, secciones, pedido, mesero): abren con <dialog>, cierran con un deslizamiento hacia abajo
   const cerrarHoja = (d) => {
     if (!d.open || d.classList.contains('cerrando')) return;
@@ -275,7 +284,7 @@
     clearTimeout(avisoT); avisoT = setTimeout(() => { aviso.hidden = true; ultimo = null; }, 3600);
   };
   $('[data-deshacer]').addEventListener('click', () => { ultimo?.(); aviso.hidden = true; ultimo = null; });
-  if (mesaUrl) setTimeout(() => avisar(fmt(TX.enMesa, mesaUrl)), 700);
+  if (mesaUrl && !document.documentElement.classList.contains('llega')) setTimeout(() => avisar(fmt(TX.enMesa, mesaUrl)), 700); // con el telón, la mesa ya se dijo ahí
   // la casa: la mesa en el saludo y en los mensajes de WhatsApp, y copiar la clave del WiFi
   const casaMesa = $('[data-casa-mesa]');
   const pintaCasa = () => {
