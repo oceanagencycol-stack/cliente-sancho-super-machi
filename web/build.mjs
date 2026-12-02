@@ -2,6 +2,7 @@
 //   node web/build.mjs <sancho|supermachi> [--salida dir] [--lanzar]
 // Por defecto escribe sites/<sitio>/dist/ (lo que publica Vercel) y sites/<sitio>/vercel.json (se commitea).
 // --lanzar quita el banner de vista previa y el noindex: solo cuando el cliente aprueba (ver DEPLOY.md).
+import { cartaWeb } from './lib/carta-web.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { h, t, hash, sha256b64, minCss, minJs, precio } from './lib/util.mjs';
@@ -102,7 +103,7 @@ const lugar = () => ({
 const ctx0 = {
   sitio, local, media, videos, previa, hoy,
   assets: { css: '/' + cssNombre, js: '/' + jsNombre },
-  menu: id === 'supermachi' ? leer('content/supermachi/menu.json') : null,
+  menu: id === 'supermachi' ? cartaWeb(leer('content/supermachi/carta.json'), leer('content/supermachi/menu.json')) : null,
   eventos: id === 'supermachi' ? leer('content/supermachi/eventos.json') : null,
   promos: id === 'sancho' ? leer('content/sancho/promos.json') : null,
   jsonldLocal: (lang) => ({

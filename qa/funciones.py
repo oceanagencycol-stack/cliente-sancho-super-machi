@@ -93,7 +93,7 @@ with sync_playwright() as p:
     comprobar(len(platos_vistos) >= 2, f'el letrero dice qué plato se ve ({sorted(platos_vistos)})')
     pg.click('.escena .video__pausa'); pg.wait_for_timeout(300)
     comprobar(pg.evaluate("document.querySelector('.escena video').paused") and pg.locator('.escena .video.pausado').count() == 1, 'el botón pausa el video (WCAG 2.2.2)')
-    comprobar(pg.locator('.platillo').count() == 6 and '$290' in pg.locator('.platillo').first.inner_text(), 'los seis platos de la casa con el precio del menú')
+    comprobar(pg.locator('.platillo').count() == 6 and '$369' in pg.locator('.platillo').first.inner_text(), 'los seis platos de la casa con el precio de la carta vigente (cochinillo $369)')
 
     print('Súper Machi · menú: buscador y comanda')
     pg.goto(SM + '/menu/', wait_until='networkidle')
@@ -109,7 +109,7 @@ with sync_playwright() as p:
     pg.click('#p-croquetas .plato__mas'); pg.click('#p-croquetas .plato__mas'); pg.click('#p-mojito .plato__mas')
     comprobar(pg.locator('[data-comanda-cuenta]').inner_text() == '3', 'la comanda cuenta 3')
     pg.click('[data-comanda-abrir]')
-    comprobar(pg.locator('[data-comanda-total]').inner_text() == '$29', f"total 2×8 + 13 = $29 (sale {pg.locator('[data-comanda-total]').inner_text()})")
+    comprobar(pg.locator('[data-comanda-total]').inner_text() == '$36', f"total 2×11 + 14 = $36, precios de la carta vigente (sale {pg.locator('[data-comanda-total]').inner_text()})")
     pg.click('[data-comanda-mesero]')
     comprobar(pg.locator('[data-comanda-pantalla]').is_visible() and 'Croquetas' in pg.locator('[data-comanda-mesero-lista]').inner_text(), 'modo mesero con la lista')
     pg.click('[data-comanda-volver]'); pg.click('[data-comanda-cerrar]')

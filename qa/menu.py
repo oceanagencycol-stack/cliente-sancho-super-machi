@@ -35,7 +35,12 @@ with sync_playwright() as p:
     comprobar('noindex' in (r.headers.get('x-robots-tag') or ''), 'falta X-Robots-Tag: noindex')
     comprobar("default-src 'self'" in (r.headers.get('content-security-policy') or ''), 'falta la CSP')
     html = r.text()
-    comprobar(not re.search(r'\$\s?\d', html.split('<script')[0]), 'la página muestra un precio ($)')
+    # desde el 2026-12-02 la carta muestra los precios de la carta impresa (pedido de Juan)
+    cuerpo = re.sub(r'<script.*?</script>', '', html, flags=re.S)
+    for nombre_, precio_ in (('cochinillo', '$369'), ('arroz-moro', '$3.90'), ('ron-4', '$300'), ('agua-mineral', '$7.99'), ('heineken', 'Barril')):
+        trozo = re.search(r'id="%s".*?</li>' % re.escape(nombre_), cuerpo, re.S)
+        comprobar(bool(trozo) and precio_ in trozo.group(0), f'«{nombre_}» no muestra {precio_}')
+    comprobar('$35' in cuerpo and '+$6.99' in cuerpo, 'las promos no muestran su precio')
     for v in ('/video/escena-telefono.mp4', '/video/escena-telefono.avif', '/en/'):
         comprobar(ctx.request.get(U + v).status == 200, f'{v} no responde')
 

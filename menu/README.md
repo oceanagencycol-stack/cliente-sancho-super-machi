@@ -1,6 +1,6 @@
 # Menú digital de Súper Machi
 
-La carta completa del restaurante, sin precios, en español (`/`) y en inglés (`/en/`), hecha para leerse en el teléfono
+La carta completa del restaurante, con sus precios, en español (`/`) y en inglés (`/en/`), hecha para leerse en el teléfono
 desde el QR de las mesas.
 
 - **Dirección pública:** https://supermachi-menu.vercel.app (proyecto de Vercel `supermachi-menu`, Root `sites/supermachi-menu`).
@@ -69,6 +69,7 @@ Para revisarlo antes: `node menu/build.mjs --revisar`.
 
 | Quiero… | Hago… |
 |---|---|
+| Cambiar un precio | Editar `p` del plato (o el `p` dentro de `precios` / `variantes`) |
 | Cambiar un nombre o una descripción | Editar `n` / `n_en` / `d.es` / `d.en` del plato |
 | Quitar un plato sin borrarlo | Ponerle `"oculto": true` |
 | Agregar un plato | Copiar uno de la misma sección y cambiarle el `id` (único) y los textos |
@@ -78,7 +79,11 @@ Para revisarlo antes: `node menu/build.mjs --revisar`.
 | Encender el club en la carta | `"club": {"activo": true}` |
 | Cambiar o agregar una foto | Poner el original en `media/supermachi/originales/` (o `derivados/menu/`), apuntar `foto.src` a él con su `tipo` (`real`, `mejorada` o `referencia`) y correr `python3 menu/tools/fotos.py` (recorta al plato con `foco` [x, y] en % y `zoom`) |
 
-Los precios (`p`) se guardan como dato pero la página no los muestra (pedido de Juan, 2026-11-10).
+**Precios (desde el 2026-12-02, pedido de Juan):** la página muestra los de la carta impresa vigente. `p` es el precio de un
+plato (`"por_persona": true` le pone «por persona»: arroces y menú de grupo); las bebidas con varias formas llevan
+`"precios": [{"es": "Copa", "en": "Glass", "p": 10}, {"es": "Botella", "en": "Bottle", "p": 35}]` (también Trago, Barril o
+los tamaños del agua). «Mi pedido» suma un **total estimado** con lo que tiene precio único y avisa que no incluye impuestos
+ni propina; lo de copa/trago/botella no se suma. Para volver a esconder todos los precios: `"mostrar_precios": false`.
 
 ## Fotos
 

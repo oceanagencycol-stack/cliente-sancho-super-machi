@@ -29,7 +29,7 @@
  "rsvp": "+17867289006",
  "horario": {
   "confirmado": false,
-  "fuente": "slider de la portada de la web vieja (página modificada el 2026-10-16)",
+  "fuente": "slider de la portada de la web vieja (página modificada el 2026-10-16); la apertura pasa a las 12:00 todos los días por mensaje reenviado en el grupo de Ocean el 2026-12-02 13:26 («El horario de apertura es 12:00pm todos los días»), que coincide con Google Business",
   "franjas": [
    {
     "dias": [
@@ -38,7 +38,7 @@
      3,
      4
     ],
-    "abre": "11:00",
+    "abre": "12:00",
     "cierra": "22:00"
    },
    {
@@ -47,7 +47,7 @@
      6,
      0
     ],
-    "abre": "11:00",
+    "abre": "12:00",
     "cierra": "02:00"
    }
   ]
@@ -78,7 +78,7 @@
     4,
     5
    ],
-   "desde": "11:00",
+   "desde": "12:00",
    "hasta": "16:00",
    "es": {
     "titulo": "Almuerzo cubano estilo buffet",

@@ -458,3 +458,20 @@ body:not(:has(.pedido-barra:not([hidden]))) .aviso{bottom:calc(1rem + env(safe-a
 .mesero .boton{margin-top:1.5rem;width:100%}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- precios (desde el 2026-12-02: los de la carta impresa vigente) ---------- */
+.precio{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;margin-top:.3rem;color:var(--brasa);font:800 1.02rem/1.2 var(--texto);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.precio small{color:var(--humo);font:600 .74rem/1.2 var(--texto);letter-spacing:.04em;text-transform:uppercase}
+.precio__op{white-space:nowrap}
+.precio__op small{margin-right:.15rem}
+.precio--grande{font-size:1.22rem}
+.precio__v{color:var(--brasa);font-weight:800;font-variant-numeric:tabular-nums}
+.fila__precio{flex:none;margin:0;font-size:.98rem}
+.fila .precio--varios{margin-top:.2rem;font-size:.92rem}
+.promo__precio{display:inline-block;margin-left:.35rem;padding:.12rem .4rem .1rem;border-radius:3px;background:var(--brasa);color:var(--noche);font:800 .95rem/1.1 var(--texto);letter-spacing:0;text-transform:none;vertical-align:.08em}
+.ficha__cuerpo .precio{margin-top:.5rem;font-size:1.3rem}
+.pedido__precio{display:block;margin-top:.1rem;color:var(--brasa);font:700 .85rem/1.2 var(--texto);font-variant-numeric:tabular-nums}
+.pedido__total{margin-top:.9rem;padding-top:.75rem;border-top:2px solid var(--rojo)}
+.pedido__total-fila{display:flex;justify-content:space-between;align-items:baseline;font:700 1.05rem/1.2 var(--texto)}
+.pedido__total-fila b{color:var(--brasa);font:800 1.35rem/1 var(--texto);font-variant-numeric:tabular-nums}
+.pedido__total-nota{margin-top:.35rem;color:var(--humo);font-size:.8rem;line-height:1.4}

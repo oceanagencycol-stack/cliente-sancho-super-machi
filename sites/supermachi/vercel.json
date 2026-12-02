@@ -135,12 +135,12 @@
     },
     {
       "source": "/producto/tabla-mar-y-tierra/",
-      "destination": "/grupos/#tabla-mar-y-tierra",
+      "destination": "/grupos/#tabla-mar-tierra",
       "permanent": true
     },
     {
       "source": "/producto/tabla-mar-tierra/",
-      "destination": "/grupos/#tabla-mar-y-tierra",
+      "destination": "/grupos/#tabla-mar-tierra",
       "permanent": true
     },
     {

@@ -147,7 +147,7 @@ function reserva(ctx, { evento = null } = {}) {
 
 // ---------------------------------------------------------------- bloques
 // ---------------------------------------------------------------- la comida al frente (portada)
-// un plato del menú por su id (nombre y precio salen de content/supermachi/menu.json: nada se escribe dos veces)
+// un plato del menú por su id (nombre y precio salen de content/supermachi/carta.json vía web/lib/carta-web.mjs: nada se escribe dos veces)
 function platoMenu(ctx, id) {
   const buscar = (x) => { if (Array.isArray(x)) { for (const v of x) { const r = buscar(v); if (r) return r; } } else if (x && typeof x === 'object') { if (x.id === id && 'p' in x) return x; for (const v of Object.values(x)) { const r = buscar(v); if (r) return r; } } return null; };
   const p = buscar(ctx.menu);
@@ -160,10 +160,10 @@ const sinParentesis = (n) => n.replace(/\s*\(.*?\)/g, '');
 const PLATOS = [
   { id: 'cochinillo', foto: 'cochinillo-piel', donde: 'grupos' },
   { id: 'tomahawk', foto: 'tomahawk' },
-  { id: 'cola-langosta', foto: 'langosta' },
+  { id: 'langosta-grille', foto: 'langosta' },
   { id: 'pulpo-brasa', foto: 'pulpo' },
-  { id: 'tabla-mar-y-tierra', foto: 'tabla', donde: 'grupos' },
-  { id: 'chuletas-cordero', foto: 'cordero-brasa' },
+  { id: 'tabla-mar-tierra', foto: 'tabla', donde: 'grupos' },
+  { id: 'chuleticas-cordero', foto: 'cordero-brasa' },
 ];
 
 function escena(ctx) {
@@ -203,7 +203,7 @@ function platos(ctx) {
 
 // la cinta: los platos pasando despacio (decorativa: los mismos nombres están en el menú)
 function cinta(ctx) {
-  const nombres = ['cochinillo', 'tomahawk', 'cola-langosta', 'pulpo-brasa', 'churrasco', 'tabla-mar-y-tierra', 'crema-catalana', 'mojito'].map((id) => sinParentesis(platoMenu(ctx, id).n));
+  const nombres = ['cochinillo', 'tomahawk', 'langosta-grille', 'pulpo-brasa', 'churrasco', 'tabla-mar-tierra', 'crema-catalana', 'mojito'].map((id) => sinParentesis(platoMenu(ctx, id).n));
   const serie = nombres.map((n) => h`<span class="cinta__plato">${n}</span>${icono('llama', 'cinta__llama')}`);
   return h`<div class="cinta" aria-hidden="true"><div class="cinta__pista">${serie}${serie}</div></div>`;
 }
@@ -367,7 +367,7 @@ export function paginas(ctx0) {
           <p>${lang === 'en' ? 'Tell us how many you are, the day, and what you’d like for the table. The suckling pig is ordered a day ahead. For groups of 6 or more, an 18% gratuity is included in the bill.' : 'Dinos cuántos son, qué día y qué quieren para la mesa. El cochinillo se encarga con un día de anticipación. Para grupos de 6 o más, el 18 % de propina va incluido en la factura.'}</p>
           <p><a class="boton boton--grande" href="${wa(ctx.local.whatsapp, L(MSG.grupo))}" rel="noopener" data-ev="click_whatsapp">${lang === 'en' ? 'Plan it on WhatsApp' : 'Organizarlo por WhatsApp'}</a></p></div>
         </section>`;
-      out.push({ ruta: R.grupos[lang], html: pagina(ctx, { ruta: R.grupos[lang], alterna: R.grupos[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Groups' : 'Grupos', descripcion: lang === 'en' ? 'Segovia-style suckling pig for 6–8, the Surf & Turf board for 6–10 and more for big tables at El Mesón de Súper Machi, Miami.' : 'Cochinillo segoviano para 6–8, la Tabla Mar y Tierra para 6–10 y más para la mesa grande en El Mesón de Súper Machi, Miami.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-grupos' }) });
+      out.push({ ruta: R.grupos[lang], html: pagina(ctx, { ruta: R.grupos[lang], alterna: R.grupos[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Groups' : 'Grupos', descripcion: lang === 'en' ? 'Segovia-style suckling pig for 4–6, the Surf & Turf board for 6–10 and more for big tables at El Mesón de Súper Machi, Miami.' : 'Cochinillo segoviano para 4–6, la Tabla Mar y Tierra para 6–10 y más para la mesa grande en El Mesón de Súper Machi, Miami.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-grupos' }) });
     }
 
     // ---- almuerzo
@@ -382,7 +382,7 @@ export function paginas(ctx0) {
           </div>
           <div class="almuerzo__fotos">${foto(ctx, 'buffet', { sizes: '(min-width: 900px) 45vw, 100vw' })}${foto(ctx, 'frituras', { sizes: '(min-width: 900px) 22vw, 50vw' })}${foto(ctx, 'buffet2', { sizes: '(min-width: 900px) 22vw, 50vw' })}</div>
         </section>`;
-      out.push({ ruta: R.almuerzo[lang], html: pagina(ctx, { ruta: R.almuerzo[lang], alterna: R.almuerzo[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Cuban lunch buffet' : 'Buffet cubano', descripcion: lang === 'en' ? 'Cuban lunch buffet at El Mesón de Súper Machi, Miami: Monday to Friday, 11 a.m. to 4 p.m., $12.99.' : 'Almuerzo cubano estilo buffet en El Mesón de Súper Machi, Miami: de lunes a viernes, de 11 a. m. a 4 p. m., $12.99.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-almuerzo' }) });
+      out.push({ ruta: R.almuerzo[lang], html: pagina(ctx, { ruta: R.almuerzo[lang], alterna: R.almuerzo[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Cuban lunch buffet' : 'Buffet cubano', descripcion: lang === 'en' ? 'Cuban lunch buffet at El Mesón de Súper Machi, Miami: Monday to Friday, 12 p.m. to 4 p.m., $12.99.' : 'Almuerzo cubano estilo buffet en El Mesón de Súper Machi, Miami: de lunes a viernes, de 12 m. a 4 p. m., $12.99.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-almuerzo' }) });
     }
 
     // ---- club
@@ -451,8 +451,8 @@ function redirecciones(todos) {
     ['/tienda/', '/eventos/'], ['/tienda/page/:n/', '/eventos/'], ['/categoria-producto/(.*)', '/eventos/'], ['/carrito/', '/eventos/'],
     ['/finalizar-compra/', '/eventos/'], ['/mi-cuenta/(.*)', '/'], ['/contactanos/', '/visita/'], ['/ubicacion/', '/visita/'],
     ['/construccion/', '/'], ['/prueba-imc/', '/'], ['/hello-world/', '/'], ['/category/(.*)', '/'], ['/author/(.*)', '/'],
-    ['/blocks/(.*)', '/'], ['/producto/cochinillo-segoviano/', '/grupos/#cochinillo'], ['/producto/tabla-mar-y-tierra/', '/grupos/#tabla-mar-y-tierra'],
-    ['/producto/tabla-mar-tierra/', '/grupos/#tabla-mar-y-tierra'], ['/producto/ticket/', '/eventos/'],
+    ['/blocks/(.*)', '/'], ['/producto/cochinillo-segoviano/', '/grupos/#cochinillo'], ['/producto/tabla-mar-y-tierra/', '/grupos/#tabla-mar-tierra'],
+    ['/producto/tabla-mar-tierra/', '/grupos/#tabla-mar-tierra'], ['/producto/ticket/', '/eventos/'],
   ];
   for (const e of todos) {
     if (e.url_vieja) r.push([new URL(e.url_vieja).pathname, `/eventos/${e.id}/`]);

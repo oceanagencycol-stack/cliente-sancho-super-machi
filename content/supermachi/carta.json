@@ -1,12 +1,12 @@
 {
  "restaurante": "El Mesón de Súper Machi",
- "actualizado": "2026-11-10",
+ "actualizado": "2026-12-02",
  "fuente": {
-  "carta_impresa": "Cuatro fotos de la carta impresa vigente que mandó Juan el 2026-11-10 (carnes y pescados, entrantes, recomendaciones del chef, bebidas).",
+  "carta_impresa": "Fotos de la carta impresa vigente: cuatro de Juan del 2026-11-10 y cinco de Juan del 2026-12-02 («ese es el menú actual de supermachi»), con los precios de comida, bebidas, licores y promociones. Los de comida no cambiaron; los de bebidas se cargaron el 2026-12-02.",
   "postres_y_cafe": "content/supermachi/menu.json, transcrito de los PDF de dic-2024 (la carta impresa nueva no trae postres ni café).",
   "fotos": "real = biblioteca de medios del restaurante; mejorada = foto real escalada con Topaz (ElevenLabs), sin cambiar el plato; referencia = recreada con IA (gpt-image-2.5 en ElevenLabs) porque el restaurante no tiene foto de ese plato. La web marca las de referencia."
  },
- "precios": "Se guardan como dato (los de la carta impresa) pero la web no los muestra: pedido de Juan del 2026-11-10.",
+ "precios": "Se publican desde el 2026-12-02 (pedido de Juan: «actualizar el digital tanto precios como platos»), los de la carta impresa vigente. Antes no se mostraban (pedido del 2026-11-10). Para volver a esconderlos: \"mostrar_precios\": false.",
  "avisos": {
   "crudo": {
    "es": "El consumo de carnes, aves, mariscos o huevos crudos o poco cocidos puede aumentar el riesgo de enfermedades transmitidas por los alimentos.",
@@ -167,7 +167,8 @@
        50
       ]
      },
-     "personas": "2+"
+     "personas": "2+",
+     "por_persona": true
     },
     {
      "id": "tomahawk",
@@ -1229,7 +1230,8 @@
        50,
        55
       ]
-     }
+     },
+     "por_persona": true
     },
     {
      "id": "arroz-camarones",
@@ -1247,7 +1249,8 @@
        50,
        55
       ]
-     }
+     },
+     "por_persona": true
     },
     {
      "id": "arroz-langosta",
@@ -1265,7 +1268,8 @@
        50,
        55
       ]
-     }
+     },
+     "por_persona": true
     },
     {
      "id": "paella-marisco",
@@ -1283,7 +1287,8 @@
        50,
        50
       ]
-     }
+     },
+     "por_persona": true
     }
    ]
   },
@@ -1363,38 +1368,44 @@
      "id": "g-lechon",
      "n": "Lechón Asado",
      "n_en": "Roast pork",
-     "p": 14
+     "p": 14,
+     "por_persona": true
     },
     {
      "id": "g-pollo-asado",
      "n": "Pollo Asado estilo a la Abuela",
      "n_en": "Grandmother's roast chicken",
      "p": 13,
-     "por_confirmar": "el inicio del nombre está cortado en la foto"
+     "por_confirmar": "el inicio del nombre está cortado en la foto",
+     "por_persona": true
     },
     {
      "id": "g-ropa-vieja",
      "n": "Ropa Vieja",
      "n_en": "Shredded beef",
-     "p": 15
+     "p": 15,
+     "por_persona": true
     },
     {
      "id": "g-vaca-frita",
      "n": "Vaca Frita",
      "n_en": "Fried flank steak",
-     "p": 13
+     "p": 13,
+     "por_persona": true
     },
     {
      "id": "g-arroz-imperial",
      "n": "Arroz Imperial",
      "n_en": "Imperial rice",
-     "p": 12
+     "p": 12,
+     "por_persona": true
     },
     {
      "id": "g-costillas",
      "n": "Costillas de Cerdo al Carbón",
      "n_en": "Charcoal-grilled pork ribs",
-     "p": 16
+     "p": 16,
+     "por_persona": true
     },
     {
      "id": "g-papa",
@@ -1402,7 +1413,8 @@
      "n_en": "… with potatoes",
      "p": 15,
      "oculto": true,
-     "por_confirmar": "el nombre está cortado en la foto de la carta; no se publica hasta confirmarlo"
+     "por_confirmar": "el nombre está cortado en la foto de la carta; no se publica hasta confirmarlo",
+     "por_persona": true
     }
    ]
   },
@@ -1833,16 +1845,36 @@
      "n": "Sangría Tinta",
      "n_en": "Red sangria",
      "hh": true,
-     "copa": true,
-     "botella": true
+     "precios": [
+      {
+       "es": "Copa",
+       "en": "Glass",
+       "p": 10
+      },
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 35
+      }
+     ]
     },
     {
      "id": "sangria-blanca",
      "n": "Sangría Blanca",
      "n_en": "White sangria",
      "hh": true,
-     "copa": true,
-     "botella": true
+     "precios": [
+      {
+       "es": "Copa",
+       "en": "Glass",
+       "p": 12
+      },
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 40
+      }
+     ]
     }
    ]
   },
@@ -1859,17 +1891,35 @@
       {
        "id": "cava",
        "n": "Cava",
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 36
+        }
+       ]
       },
       {
        "id": "moet-brut",
        "n": "Moët & Chandon Brut Impérial",
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 120
+        }
+       ]
       },
       {
        "id": "moet-ice",
        "n": "Moët & Chandon Ice Impérial",
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 160
+        }
+       ]
       }
      ]
     },
@@ -1881,30 +1931,70 @@
        "id": "chardonnay",
        "n": "Chardonnay",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 35
+        }
+       ]
       },
       {
        "id": "pinot-grigio",
        "n": "Pinot Grigio",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 35
+        }
+       ]
       },
       {
        "id": "albarino",
        "n": "Albariño de la Casa",
        "n_en": "House Albariño",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 42
+        }
+       ]
       },
       {
        "id": "sauvignon-blanc",
        "n": "Sauvignon Blanc",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 36
+        }
+       ]
       }
      ]
     },
@@ -1917,8 +2007,18 @@
        "n": "Rosado de la Casa",
        "n_en": "House rosé",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 36
+        }
+       ]
       }
      ]
     },
@@ -1930,8 +2030,18 @@
        "id": "cabernet",
        "n": "Cabernet Sauvignon",
        "hh": true,
-       "copa": true,
-       "botella": true
+       "precios": [
+        {
+         "es": "Copa",
+         "en": "Glass",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 36
+        }
+       ]
       },
       {
        "id": "caymus",
@@ -1940,7 +2050,13 @@
         "es": "Cabernet Sauvignon · California",
         "en": "Cabernet Sauvignon · California"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 190
+        }
+       ]
       },
       {
        "id": "saldo",
@@ -1949,8 +2065,14 @@
         "es": "Cabernet Sauvignon · California",
         "en": "Cabernet Sauvignon · California"
        },
-       "botella": true,
-       "por_confirmar": "la carta dice Cabernet Sauvignon; Saldo suele ser Zinfandel"
+       "por_confirmar": "la carta dice Cabernet Sauvignon; Saldo suele ser Zinfandel",
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 69
+        }
+       ]
       },
       {
        "id": "meiomi",
@@ -1959,8 +2081,14 @@
         "es": "Pinot Noir · California",
         "en": "Pinot Noir · California"
        },
-       "botella": true,
-       "errata": "la carta impresa dice «Miomi»"
+       "errata": "la carta impresa dice «Miomi»",
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 59
+        }
+       ]
       },
       {
        "id": "emmolo",
@@ -1969,13 +2097,25 @@
         "es": "Merlot · Napa Valley",
         "en": "Merlot · Napa Valley"
        },
-       "botella": true,
-       "errata": "la carta impresa dice «Enmolo»"
+       "errata": "la carta impresa dice «Enmolo»",
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 99
+        }
+       ]
       },
       {
        "id": "juan-gil",
        "n": "Juan Gil Blue",
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 79
+        }
+       ]
       },
       {
        "id": "capellanes-joven",
@@ -1984,7 +2124,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 69
+        }
+       ]
       },
       {
        "id": "capellanes-crianza",
@@ -1993,7 +2139,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 89
+        }
+       ]
       },
       {
        "id": "arzuaga",
@@ -2002,7 +2154,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 69
+        }
+       ]
       },
       {
        "id": "protos-tinto-fino",
@@ -2011,7 +2169,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 49
+        }
+       ]
       },
       {
        "id": "protos-crianza",
@@ -2020,7 +2184,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 89
+        }
+       ]
       },
       {
        "id": "protos-reserva",
@@ -2029,7 +2199,13 @@
         "es": "Ribera del Duero",
         "en": "Ribera del Duero"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 119
+        }
+       ]
       },
       {
        "id": "riscal",
@@ -2038,12 +2214,24 @@
         "es": "Rioja",
         "en": "Rioja"
        },
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 59
+        }
+       ]
       },
       {
        "id": "cab-gran-reserva",
        "n": "Cabernet Sauvignon Gran Reserva",
-       "botella": true
+       "precios": [
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 50
+        }
+       ]
       }
      ]
     }
@@ -2057,34 +2245,95 @@
    "platos": [
     {
      "id": "modelo",
-     "n": "Modelo Especial"
+     "n": "Modelo Especial",
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 7
+      }
+     ]
     },
     {
      "id": "corona",
      "n": "Corona",
-     "barril": true
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 7
+      },
+      {
+       "es": "Barril",
+       "en": "Draft",
+       "p": 6
+      }
+     ]
     },
     {
      "id": "heineken",
      "n": "Heineken",
-     "barril": true
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 7
+      },
+      {
+       "es": "Barril",
+       "en": "Draft",
+       "p": 6
+      }
+     ]
     },
     {
      "id": "stella",
-     "n": "Stella Artois"
+     "n": "Stella Artois",
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 7
+      }
+     ]
     },
     {
      "id": "estrella-galicia",
-     "n": "Estrella Galicia",
-     "barril": true
+     "n": "Estrella de Galicia",
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 8
+      },
+      {
+       "es": "Barril",
+       "en": "Draft",
+       "p": 6
+      }
+     ]
     },
     {
      "id": "1906",
-     "n": "1906 Reserva Especial"
+     "n": "1906 Reserva Especial",
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 8
+      }
+     ]
     },
     {
      "id": "miller",
-     "n": "Miller Lite"
+     "n": "Miller Lite",
+     "precios": [
+      {
+       "es": "Botella",
+       "en": "Bottle",
+       "p": 6
+      }
+     ]
     }
    ]
   },
@@ -2097,42 +2346,72 @@
     {
      "id": "limonada",
      "n": "Limonada Natural",
-     "n_en": "Fresh lemonade"
+     "n_en": "Fresh lemonade",
+     "p": 5
     },
     {
      "id": "limonada-maracuya",
      "n": "Limonada de Maracuyá",
-     "n_en": "Passion fruit lemonade"
+     "n_en": "Passion fruit lemonade",
+     "p": 6
     },
     {
      "id": "refrescos",
      "n": "Refrescos",
-     "n_en": "Sodas"
+     "n_en": "Sodas",
+     "p": 3.5
     },
     {
      "id": "agua-mineral",
-     "n": "Agua Mineral (500 ml · 1 L)",
-     "n_en": "Sparkling water (500 ml · 1 L)"
+     "n": "Agua Mineral",
+     "n_en": "Sparkling water",
+     "precios": [
+      {
+       "es": "500 ml",
+       "en": "500 ml",
+       "p": 4.99
+      },
+      {
+       "es": "1 L",
+       "en": "1 L",
+       "p": 7.99
+      }
+     ]
     },
     {
      "id": "agua-natural",
-     "n": "Agua Natural (500 ml · 1 L)",
-     "n_en": "Still water (500 ml · 1 L)"
+     "n": "Agua Natural",
+     "n_en": "Still water",
+     "precios": [
+      {
+       "es": "500 ml",
+       "en": "500 ml",
+       "p": 4.5
+      },
+      {
+       "es": "1 L",
+       "en": "1 L",
+       "p": 7.5
+      }
+     ]
     },
     {
      "id": "jugo-naranja",
      "n": "Jugo de Naranja",
-     "n_en": "Orange juice"
+     "n_en": "Orange juice",
+     "p": 6
     },
     {
      "id": "jugo-mango",
      "n": "Jugo de Mango",
-     "n_en": "Mango juice"
+     "n_en": "Mango juice",
+     "p": 4.9
     },
     {
      "id": "jugo-manzana",
      "n": "Jugo de Manzana",
-     "n_en": "Apple juice"
+     "n_en": "Apple juice",
+     "p": 4.9
     }
    ]
   },
@@ -2143,7 +2422,7 @@
    "estilo": "lista",
    "nota": {
     "es": "Por trago o por botella.",
-    "en": "By the glass or by the bottle."
+    "en": "By the shot or by the bottle."
    },
    "grupos": [
     {
@@ -2152,23 +2431,83 @@
      "platos": [
       {
        "id": "ron-0",
-       "n": "Bacardí Superior"
+       "n": "Bacardí Superior",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "ron-1",
-       "n": "Bacardí Añejo"
+       "n": "Bacardí Añejo",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       },
       {
        "id": "ron-2",
-       "n": "Barceló Imperial"
+       "n": "Barceló Imperial",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 14
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 220
+        }
+       ]
       },
       {
        "id": "ron-3",
-       "n": "Zacapa 23"
+       "n": "Zacapa 23",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 16
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 280
+        }
+       ]
       },
       {
        "id": "ron-4",
-       "n": "Santa Teresa 1796"
+       "n": "Santa Teresa 1796",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 18
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 300
+        }
+       ]
       }
      ]
     },
@@ -2178,35 +2517,131 @@
      "platos": [
       {
        "id": "whisky-0",
-       "n": "Dewar's"
+       "n": "Dewar's",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "whisky-1",
-       "n": "Chivas Regal 12"
+       "n": "Chivas Regal 12",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       },
       {
        "id": "whisky-2",
-       "n": "Chivas Regal 18"
+       "n": "Chivas Regal 18",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 18
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 350
+        }
+       ]
       },
       {
        "id": "whisky-3",
-       "n": "Johnnie Walker Black"
+       "n": "Johnnie Walker Black",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 13
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 200
+        }
+       ]
       },
       {
        "id": "whisky-4",
-       "n": "Johnnie Walker Blue"
+       "n": "Johnnie Walker Blue",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 35
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 450
+        }
+       ]
       },
       {
        "id": "whisky-5",
-       "n": "Glenlivet"
+       "n": "Glenlivet",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 190
+        }
+       ]
       },
       {
        "id": "whisky-6",
-       "n": "Jack Daniel's"
+       "n": "Jack Daniel's",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 11
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 160
+        }
+       ]
       },
       {
        "id": "whisky-7",
-       "n": "Macallan 12"
+       "n": "Macallan 12",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 14
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 200
+        }
+       ]
       }
      ]
     },
@@ -2216,31 +2651,115 @@
      "platos": [
       {
        "id": "tequila-0",
-       "n": "Don Julio Blanco"
+       "n": "Don Julio Blanco",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 14
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 220
+        }
+       ]
       },
       {
        "id": "tequila-1",
-       "n": "Don Julio Reposado"
+       "n": "Don Julio Reposado",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 16
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 250
+        }
+       ]
       },
       {
        "id": "tequila-2",
-       "n": "Don Julio Añejo"
+       "n": "Don Julio Añejo",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 18
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 300
+        }
+       ]
       },
       {
        "id": "tequila-3",
-       "n": "Clase Azul Reposado"
+       "n": "Clase Azul Reposado",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 35
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 550
+        }
+       ]
       },
       {
        "id": "tequila-4",
-       "n": "Patrón Silver"
+       "n": "Patrón Silver",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 13
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 200
+        }
+       ]
       },
       {
        "id": "tequila-5",
-       "n": "Patrón Reposado"
+       "n": "Patrón Reposado",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 15
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 240
+        }
+       ]
       },
       {
        "id": "tequila-6",
-       "n": "Patrón Añejo"
+       "n": "Patrón Añejo",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 18
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 300
+        }
+       ]
       }
      ]
     },
@@ -2250,19 +2769,67 @@
      "platos": [
       {
        "id": "vodka-0",
-       "n": "Tito's Handmade"
+       "n": "Tito's Handmade",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 11
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 160
+        }
+       ]
       },
       {
        "id": "vodka-1",
-       "n": "Absolut"
+       "n": "Absolut",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "vodka-2",
-       "n": "Grey Goose"
+       "n": "Grey Goose",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 13
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 200
+        }
+       ]
       },
       {
        "id": "vodka-3",
-       "n": "Ketel One"
+       "n": "Ketel One",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       }
      ]
     },
@@ -2272,15 +2839,51 @@
      "platos": [
       {
        "id": "gin-0",
-       "n": "Tanqueray"
+       "n": "Tanqueray",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 11
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 160
+        }
+       ]
       },
       {
        "id": "gin-1",
-       "n": "Bombay Sapphire"
+       "n": "Bombay Sapphire",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       },
       {
        "id": "gin-2",
-       "n": "Hendrick's"
+       "n": "Hendrick's",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 14
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 220
+        }
+       ]
       }
      ]
     },
@@ -2290,31 +2893,115 @@
      "platos": [
       {
        "id": "licor-0",
-       "n": "Sambuca"
+       "n": "Sambuca",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "licor-1",
-       "n": "Licor 43"
+       "n": "Licor 43",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "licor-2",
-       "n": "Disaronno Amaretto"
+       "n": "Disaronno Amaretto",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "licor-3",
-       "n": "Frangelico"
+       "n": "Frangelico",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       },
       {
        "id": "licor-4",
-       "n": "Grand Marnier"
+       "n": "Grand Marnier",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       },
       {
        "id": "licor-5",
-       "n": "Cointreau"
+       "n": "Cointreau",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 12
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 180
+        }
+       ]
       },
       {
        "id": "licor-6",
-       "n": "Jägermeister"
+       "n": "Jägermeister",
+       "precios": [
+        {
+         "es": "Trago",
+         "en": "Shot",
+         "p": 10
+        },
+        {
+         "es": "Botella",
+         "en": "Bottle",
+         "p": 150
+        }
+       ]
       }
      ]
     }
@@ -2328,5 +3015,6 @@
    "Happy hour viejo (oct-2024)",
    "Propina del 18 % para grupos de 6 o más"
   ]
- }
+ },
+ "mostrar_precios": true
 }

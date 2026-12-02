@@ -46,11 +46,11 @@
   },
   {
    "dato": "horario",
-   "valor": "L–J 11:00–22:00; V–D 11:00–02:00",
+   "valor": "L–J 12:00–22:00; V–D 12:00–02:00 (apertura corregida a las 12:00 el 2026-12-02; antes 11:00)",
    "fuente": "https://supermachirestaurante.com (slider de la portada, API: página modificada 2026-10-16) + aprobación del restaurante de la web publicada (Juan Diego Valencia en el chat de Ocean, 2026-11-20 20:17: «las web de los restaurantes ya están verificadas… tenemos autorización para utilizar toda la información»)",
    "visto": "2026-11-20",
    "estado": "verificado",
-   "nota": "solo aparece en el slider; Google Business manda"
+   "nota": "solo aparece en el slider; Google Business manda. 2026-12-02: «El horario de apertura es 12:00pm todos los días» (mensaje reenviado en el grupo de WhatsApp de Ocean, 13:26), igual que Google; el cierre no se dijo y se deja como estaba. Sigue la diferencia del domingo: la web cierra a las 02:00 y Google a las 22:00."
   },
   {
    "dato": "happy hour",
@@ -62,11 +62,11 @@
   },
   {
    "dato": "buffet de almuerzo",
-   "valor": "$12.99, L–V 11:00 a. m.–4:00 p. m.; «incluye 2 proteínas y 3 platos fuertes»",
+   "valor": "$12.99, L–V 12:00 m.–4:00 p. m.; «incluye 2 proteínas y 3 platos fuertes»",
    "fuente": "https://supermachirestaurante.com/buffet-cubano/ y portada + aprobación del restaurante de la web publicada (Juan Diego Valencia en el chat de Ocean, 2026-11-20 20:17: «las web de los restaurantes ya están verificadas… tenemos autorización para utilizar toda la información»)",
    "visto": "2026-11-20",
    "estado": "verificado",
-   "nota": "qué incluye exactamente"
+   "nota": "qué incluye exactamente. 2026-12-02: la hora de inicio pasa de 11:00 a 12:00 porque el restaurante abre a las 12 todos los días (ver «horario»); confirmar con el restaurante si el buffet sigue."
   },
   {
    "dato": "menú (carta, happy hour, postres y café, bebidas)",
@@ -171,15 +171,15 @@
   {
    "dato": "carta vigente (menú digital)",
    "valor": "content/supermachi/carta.json: 176 platos y bebidas en 18 secciones",
-   "fuente": "4 fotos de la carta impresa que mandó Juan el 2026-11-10 (carnes y pescados, entrantes, recomendaciones del chef, bebidas); postres y café de los PDF de dic-2024 (content/supermachi/menu.json)",
-   "visto": "2026-11-10",
+   "fuente": "4 fotos de la carta impresa que mandó Juan el 2026-11-10 (carnes y pescados, entrantes, recomendaciones del chef, bebidas); postres y café de los PDF de dic-2024 (content/supermachi/menu.json). Revisada el 2026-12-02 contra 4 fotos nuevas de Juan («ese es el menú actual de supermachi»): los mismos platos y los mismos precios de comida; «Estrella Galicia» pasa a «Estrella de Galicia», como dice la carta",
+   "visto": "2026-12-02",
    "estado": "una_fuente"
   },
   {
    "dato": "precios de la carta impresa nov-2026",
-   "valor": "guardados en carta.json (campo p); el menú digital no los muestra por pedido de Juan",
-   "fuente": "fotos de la carta impresa, 2026-11-10",
-   "visto": "2026-11-10",
+   "valor": "en carta.json (p de cada plato; precios con copa/botella, trago/botella, botella/barril y tamaños del agua; por_persona en arroces y menú de grupo). Desde el 2026-12-02 el menú digital SÍ los muestra (pedido de Juan: «actualizar el digital tanto precios como platos»); antes no (pedido del 2026-11-10). Se apagan con \"mostrar_precios\": false",
+   "fuente": "fotos de la carta impresa, 2026-11-10 (comida) y 2026-12-02 (comida, igual; bebidas, licores, vinos y sangrías con sus precios cargados ese día)",
+   "visto": "2026-12-02",
    "estado": "una_fuente"
   },
   {

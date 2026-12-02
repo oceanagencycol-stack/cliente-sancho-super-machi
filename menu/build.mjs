@@ -45,6 +45,10 @@ for (const s of carta.secciones || []) {
     if (!p.id || !p.n) { errores.push(`plato sin id o nombre en «${s.id}»: ${JSON.stringify(p).slice(0, 80)}`); continue; }
     if (ids.has(p.id)) errores.push(`id repetido: «${p.id}»`);
     ids.add(p.id);
+    const num = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+    if (p.p != null && !num(p.p)) errores.push(`«${p.id}»: p (precio) tiene que ser un número, como 14 o 3.9`);
+    for (const v of p.variantes || []) if (v.p != null && !num(v.p)) errores.push(`«${p.id}»: el precio de la variante «${v.es}» tiene que ser un número`);
+    if (p.precios && (!Array.isArray(p.precios) || !p.precios.every((x) => x?.es && x?.en && num(x.p)))) errores.push(`«${p.id}»: precios va como [{"es": "Copa", "en": "Glass", "p": 10}, …]`);
     if (p.foto) {
       if (!['real', 'mejorada', 'referencia'].includes(p.foto.tipo)) errores.push(`«${p.id}»: foto.tipo debe ser real, mejorada o referencia`);
       const n = archivoFoto(p.foto);
@@ -73,7 +77,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 resultado' : `${n} resultados`), secciones: 'Secciones de la carta', seccionesBoton: 'Secciones', promos: 'Promociones', filtros: 'Filtrar la carta',
     fCompartir: 'Para compartir', fOferta: 'En la oferta', fHH: 'Happy hour',
     oferta: 'En la oferta', hh: 'Happy hour', personas: (n) => `${n} personas`, barril: 'También de barril', copa: 'Copa', botella: 'Botella',
-    referencia: 'Imagen de referencia', referenciaCorta: 'Referencia', bienvenidos: 'Bienvenidos a la casa', encendiendo: 'Encendiendo la brasa', lema: 'Fuego en la cocina · show en la sala', dias: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], hasta: (h) => `hasta las ${h}`, precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
+    referencia: 'Imagen de referencia', referenciaCorta: 'Referencia', bienvenidos: 'Bienvenidos a la casa', encendiendo: 'Encendiendo la brasa', lema: 'Fuego en la cocina · show en la sala', dias: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], hasta: (h) => `hasta las ${h}`, precios: 'Pregunta los precios a tu mesero.', preciosUsd: 'Precios en dólares (USD), los de la carta del restaurante.', porPersona: 'por persona', estimado: 'Total estimado', estimadoNota: 'Según los precios de la carta; no incluye impuestos ni propina. La cuenta la hace el restaurante.', estimadoParcial: 'Lo que va por copa, trago o botella no está sumado: díselo al mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
     como: 'Cómo llegar', con: 'También:', cerrar: 'Cerrar', ver: 'Ver', firma: 'Especialidad de la casa', crudo: 'Ver el aviso sobre alimentos crudos al final de la carta',
     anotar: 'Anotar', quitar: 'Quitar uno', anotarBoton: 'Anotar en mi pedido', anotado: (n) => `${n} en tu pedido`, pedido: 'Mi pedido', verPedido: 'Ver pedido',
     pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', mesaN: (n) => `Mesa ${n}`, desdeMesa: (n) => `(mesa ${n})`,
@@ -91,7 +95,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 result' : `${n} results`), secciones: 'Menu sections', seccionesBoton: 'Sections', promos: 'Specials', filtros: 'Filter the menu',
     fCompartir: 'To share', fOferta: 'In the deal', fHH: 'Happy hour',
     oferta: 'In the deal', hh: 'Happy hour', personas: (n) => `serves ${n}`, barril: 'Also on draft', copa: 'Glass', botella: 'Bottle',
-    referencia: 'Reference image', referenciaCorta: 'Reference', bienvenidos: 'Welcome to the house', encendiendo: 'Firing up the grill', lema: 'Fire in the kitchen · show in the house', dias: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hasta: (h) => `until ${h}`, precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
+    referencia: 'Reference image', referenciaCorta: 'Reference', bienvenidos: 'Welcome to the house', encendiendo: 'Firing up the grill', lema: 'Fire in the kitchen · show in the house', dias: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hasta: (h) => `until ${h}`, precios: 'Ask your server for prices.', preciosUsd: 'Prices in US dollars, as on the restaurant’s menu.', porPersona: 'per person', estimado: 'Estimated total', estimadoNota: 'Based on menu prices; tax and tip not included. The restaurant makes the final bill.', estimadoParcial: 'Items by the glass, shot or bottle are not added: tell your server which one.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
     como: 'Directions', con: 'Also:', cerrar: 'Close', ver: 'See', firma: 'Signature dish', crudo: 'See the note on raw food at the end of the menu',
     anotar: 'Add', quitar: 'Remove one', anotarBoton: 'Add to my order', anotado: (n) => `${n} in your order`, pedido: 'My order', verPedido: 'View order',
     pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', mesaN: (n) => `Table ${n}`, desdeMesa: (n) => `(table ${n})`,
@@ -150,18 +154,28 @@ function etiquetas(p, l) {
   if (p.personas) e.push(`<span class="et et--personas">${t.personas(p.personas)}</span>`);
   if (p.oferta) e.push(`<span class="et et--oferta">${t.oferta}</span>`);
   if (p.hh) e.push(`<span class="et et--hh">${t.hh}</span>`);
-  if (p.barril) e.push(`<span class="et">${t.barril}</span>`);
-  if (p.copa) e.push(`<span class="et">${t.copa}</span>`);
-  if (p.botella) e.push(`<span class="et">${t.botella}</span>`);
+  if (p.barril && !(CON_PRECIOS && p.precios)) e.push(`<span class="et">${t.barril}</span>`);
+  if (p.copa && !(CON_PRECIOS && p.precios)) e.push(`<span class="et">${t.copa}</span>`);
+  if (p.botella && !(CON_PRECIOS && p.precios)) e.push(`<span class="et">${t.botella}</span>`);
   return e.length ? `<p class="etiquetas">${e.join('')}</p>` : '';
 }
-const variantes = (p, l) => (p.variantes?.length ? `<p class="plato__variantes">${T[l].con} ${p.variantes.map((v) => esc(v[l])).join(' · ')}</p>` : '');
+// los precios: los de la carta impresa vigente; se esconden con "mostrar_precios": false en carta.json
+const CON_PRECIOS = carta.mostrar_precios === true;
+const dinero = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+// un precio suelto («$14», «$16 por persona») o varios («Copa $10 · Botella $35», «500 ml $4.99 · 1 L $7.99»)
+function precio(p, l, cls = '') {
+  if (!CON_PRECIOS) return '';
+  if (p.precios?.length) return `<p class="precio precio--varios${cls}">${p.precios.map((x) => `<span class="precio__op"><small>${esc(x[l])}</small> ${dinero(x.p)}</span>`).join('')}</p>`;
+  if (typeof p.p !== 'number') return '';
+  return `<p class="precio${cls}"><span class="precio__n">${dinero(p.p)}</span>${p.por_persona ? ` <small>${T[l].porPersona}</small>` : ''}</p>`;
+}
+const variantes = (p, l) => (p.variantes?.length ? `<p class="plato__variantes">${T[l].con} ${p.variantes.map((v) => `${esc(v[l])}${CON_PRECIOS && typeof v.p === 'number' ? ` <b class="precio__v">${dinero(v.p)}</b>` : ''}`).join(' · ')}</p>` : '');
 const normal = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const buscable = (p) => esc(normal([p.n, p.n_en, p.d?.es, p.d?.en].filter(Boolean).join(' ')));
 // los filtros rápidos salen de los datos de la carta: para compartir (personas), en la oferta, happy hour
 const filtros = (p) => [p.personas && 'compartir', p.oferta && 'oferta', p.hh && 'hh'].filter(Boolean).join(' ');
 const crudo = (p, l) => (p.crudo ? `<sup class="crudo" title="${T[l].crudo}"><a href="#aviso-crudo" aria-label="${T[l].crudo}">*</a></sup>` : '');
-const atributos = (p, l, s) => `id="${esc(p.id)}" data-plato="${esc(p.id)}" data-seccion="${esc(s.id)}" data-buscar="${buscable(p)}" data-f="${filtros(p)}" data-nombre="${esc(nombre(p, l))}"${datosFoto(p)}${p.crudo ? ' data-crudo' : ''}`;
+const atributos = (p, l, s) => `id="${esc(p.id)}" data-plato="${esc(p.id)}" data-seccion="${esc(s.id)}" data-buscar="${buscable(p)}" data-f="${filtros(p)}" data-nombre="${esc(nombre(p, l))}"${CON_PRECIOS && typeof p.p === 'number' && !p.precios?.length ? ` data-precio="${p.p}"` : ''}${datosFoto(p)}${p.crudo ? ' data-crudo' : ''}`;
 
 // el paso: «+» suelto; con algo anotado, «− 2 +». Lo maneja menu.js (sin JavaScript la carta se lee igual).
 const paso = (p, l, cls = '') => `<div class="paso${cls}" data-paso="${esc(p.id)}"><button class="paso__menos" type="button" data-menos tabindex="-1" aria-label="${T[l].quitar}: ${esc(nombre(p, l))}"><span aria-hidden="true">−</span></button><span class="paso__n" data-n aria-hidden="true">0</span><button class="paso__mas" type="button" data-mas aria-label="${T[l].anotar}: ${esc(nombre(p, l))}"><span aria-hidden="true">+</span></button></div>`;
@@ -170,20 +184,21 @@ function plato(p, l, s) {
   const d = desc(p, l);
   return `<li class="plato${p.foto ? '' : ' plato--sin-foto'}" ${atributos(p, l, s)}>
     <button class="plato__abrir" type="button" data-abrir aria-label="${T[l].ver}: ${esc(nombre(p, l))}"></button>
-    <div class="plato__texto"><h3 class="plato__nombre">${esc(nombre(p, l))}${crudo(p, l)}</h3>${d ? `<p class="plato__desc">${esc(d)}</p>` : ''}${variantes(p, l)}${etiquetas(p, l)}</div>
+    <div class="plato__texto"><h3 class="plato__nombre">${esc(nombre(p, l))}${crudo(p, l)}</h3>${precio(p, l)}${d ? `<p class="plato__desc">${esc(d)}</p>` : ''}${variantes(p, l)}${etiquetas(p, l)}</div>
     ${p.foto ? `<div class="plato__media">${img(p, l)}</div>` : ''}${paso(p, l)}
   </li>`;
 }
 function filaLista(p, l, s) {
   const d = desc(p, l);
-  return `<li class="fila" ${atributos(p, l, s)}><div class="fila__texto"><span class="fila__nombre">${esc(nombre(p, l))}${crudo(p, l)}</span>${d ? `<span class="fila__desc">${esc(d)}</span>` : ''}${etiquetas(p, l)}</div>${paso(p, l)}</li>`;
+  const varios = p.precios?.length;
+  return `<li class="fila" ${atributos(p, l, s)}><div class="fila__texto"><span class="fila__nombre">${esc(nombre(p, l))}${crudo(p, l)}</span>${d ? `<span class="fila__desc">${esc(d)}</span>` : ''}${varios ? precio(p, l) : ''}${etiquetas(p, l)}</div>${varios ? '' : precio(p, l, ' fila__precio')}${paso(p, l)}</li>`;
 }
 function destacado(p, l, s, i) {
   const d = desc(p, l);
   return `<li class="destacado${p.firma ? ' destacado--firma' : ''}" ${atributos(p, l, s)}>
     <button class="plato__abrir" type="button" data-abrir aria-label="${T[l].ver}: ${esc(nombre(p, l))}"></button>
     ${p.foto ? img(p, l, 'ancha', { eager: i === 0 }) : ''}
-    <div class="destacado__texto">${p.firma ? `<p class="destacado__sello">${T[l].firma}</p>` : ''}<h3 class="destacado__nombre">${esc(nombre(p, l))}${crudo(p, l)}</h3>${d ? `<p class="destacado__desc">${esc(d)}</p>` : ''}${etiquetas(p, l)}</div>
+    <div class="destacado__texto">${p.firma ? `<p class="destacado__sello">${T[l].firma}</p>` : ''}<h3 class="destacado__nombre">${esc(nombre(p, l))}${crudo(p, l)}</h3>${precio(p, l, ' precio--grande')}${d ? `<p class="destacado__desc">${esc(d)}</p>` : ''}${etiquetas(p, l)}</div>
     ${paso(p, l, ' paso--claro')}
   </li>`;
 }
@@ -296,7 +311,7 @@ function selloPromo(c, l) {
 function promos(l) {
   const ps = carta.promos || [];
   if (!ps.length) return '';
-  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista" tabindex="0" aria-label="${T[l].promos}">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}>${selloPromo(p.cuando, l)}<p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
+  return `<section class="promos" aria-label="${T[l].promos}"><ul role="list" class="promos__lista" tabindex="0" aria-label="${T[l].promos}">${ps.map((p) => `<li class="promo"${p.cuando ? ` data-cuando='${esc(JSON.stringify({ dias: p.cuando.dias, desde: p.cuando.desde, hasta: p.cuando.hasta }))}'` : ''}>${selloPromo(p.cuando, l)}<p class="promo__ahora" data-ahora hidden></p><h3 class="promo__titulo">${esc(p[l].t)}${CON_PRECIOS && p.p ? ` <span class="promo__precio">${esc(p.p)}</span>` : ''}</h3><p>${esc(p[l].d)}</p></li>`).join('')}</ul></section>`;
 }
 
 function escena(l) {
@@ -374,7 +389,7 @@ if(m)document.querySelector('[data-llegada-mesa]').textContent='${t.mesa} '+m;}c
   ${secs.map((s, i) => seccion(s, l, i)).join('\n')}
 </main>
 <footer class="pie">
-  <p class="pie__precios">${t.precios}</p>
+  <p class="pie__precios">${CON_PRECIOS ? t.preciosUsd : t.precios}</p>
   <p>${esc(tx(carta.avisos.acompanantes, l))}</p>
   <p class="pie__aviso" id="aviso-crudo">${hayCrudo ? '* ' : ''}${esc(tx(carta.avisos.crudo, l))}</p>
   ${hayRef ? `<p class="pie__aviso">${t.notaRef}</p>` : ''}
@@ -413,6 +428,7 @@ ${resenaHoja(l)}
   <div class="hoja__cabeza"><h2 id="pedido-t">${t.pedido}</h2><button class="redondo" type="button" data-cerrar aria-label="${t.cerrar}">${ICONO.cerrar}</button></div>
   <p class="pedido__vacio" data-pedido-vacio>${t.pedidoVacio}</p>
   <div class="pedido__lineas" data-pedido-lineas></div>
+  ${CON_PRECIOS ? `<div class="pedido__total" data-pedido-total hidden><p class="pedido__total-fila"><span>${t.estimado}</span><b data-pedido-suma></b></p><p class="pedido__total-nota">${t.estimadoNota} <span data-pedido-parcial hidden>${t.estimadoParcial}</span></p></div>` : ''}
   <div class="pedido__campos">
     <label class="campo campo--mesa"><span>${t.mesa}</span><input type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="—" aria-label="${t.mesaAyuda}" data-pedido-mesa></label>
     <label class="campo"><span>${t.nota}</span><textarea rows="2" maxlength="300" placeholder="${t.notaEj}" data-pedido-nota></textarea></label>

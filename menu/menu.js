@@ -307,9 +307,19 @@
       const li = document.createElement('li'); li.className = 'pedido__linea';
       li.innerHTML = li0.dataset.foto ? `<img src="/fotos/${li0.dataset.foto}-640.webp" alt="" width="64" height="64" style="object-position:${li0.dataset.pos}">` : '<span class="pedido__sin" aria-hidden="true"></span>';
       const n = document.createElement('span'); n.className = 'pedido__nombre'; n.textContent = nombre(l.id);
+      const pv = parseFloat(li0.dataset.precio); if (Number.isFinite(pv)) { const sp = document.createElement('small'); sp.className = 'pedido__precio'; sp.textContent = '$' + (pv * l.c).toFixed(2).replace(/\.00$/, ''); n.append(sp); }
       li.append(n, $('.paso', li0).cloneNode(true)); ul.append(li);
     }
     lineas.forEach((l) => pintaPaso(l.id));
+    // el total estimado: solo lo que tiene un precio único en la carta (data-precio); copa, trago o botella no se suman
+    const caja$ = $('[data-pedido-total]');
+    if (caja$) {
+      let suma = 0; let sin = false;
+      for (const l of lineas) { const v = parseFloat(porId.get(l.id)?.dataset.precio); if (Number.isFinite(v)) suma += v * l.c; else sin = true; }
+      caja$.hidden = suma === 0;
+      $('[data-pedido-suma]').textContent = '$' + suma.toFixed(2);
+      $('[data-pedido-parcial]').hidden = !sin;
+    }
   };
   // el aviso «Anotado: …» con deshacer
   const aviso = $('[data-aviso]'); let avisoT = 0; let ultimo = null;
@@ -428,7 +438,7 @@
     $('[data-ficha-seccion]').textContent = tituloSeccion(li.dataset.seccion);
     $('[data-ficha-nombre]').textContent = li.dataset.nombre;
     const det = $('[data-ficha-detalle]'); det.replaceChildren();
-    for (const el of $$('.destacado__sello, .plato__desc, .destacado__desc, .plato__variantes, .etiquetas', li)) det.append(el.cloneNode(true));
+    for (const el of $$('.destacado__sello, .precio, .plato__desc, .destacado__desc, .plato__variantes, .etiquetas', li)) det.append(el.cloneNode(true));
     if (li.hasAttribute('data-crudo')) { const p = document.createElement('p'); p.className = 'ficha__crudo'; p.textContent = '* ' + $('#aviso-crudo').textContent.replace(/^\*\s*/, ''); det.append(p); }
     const paso = $('.paso', li).cloneNode(true); paso.classList.remove('paso--claro'); $('[data-mas]', paso).dataset.texto = TX.anotarBoton;
     $('[data-ficha-paso]').replaceChildren(paso);
