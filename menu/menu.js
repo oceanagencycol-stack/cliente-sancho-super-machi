@@ -7,7 +7,7 @@
   const fmt = (s, v) => s.replace(/\{\w\}/, v);
   const REDUCIDO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const AHORRO = !!(navigator.connection && navigator.connection.saveData);
-  const vibra = () => { try { navigator.vibrate?.(8); } catch {} };
+  const vibra = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(8); } catch {} };
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const escH = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -98,7 +98,9 @@
     seguir();
     return () => { vivo = false; cancelAnimationFrame(raf); };
   };
-  brasas($('.escena__brasas'));
+  // las chispas de la portada arrancan cuando la página ya cargó y el navegador está libre (no compiten con la primera pintura)
+  const despues = (f) => (document.readyState === 'complete' ? (window.requestIdleCallback || setTimeout)(f) : addEventListener('load', () => (window.requestIdleCallback || setTimeout)(f), { once: true }));
+  despues(() => brasas($('.escena__brasas')));
 
   // ---------- la llegada: la pared se abre cuando la portada ya cargó (mínimo 2,3 s para el sello de la mesa; máximo 4,2 s)
   const llegada = $('[data-llegada]'); const raiz = document.documentElement;
@@ -111,7 +113,7 @@
     if (poster && !poster.complete) listo.push(new Promise((r) => { poster.addEventListener('load', r, { once: true }); poster.addEventListener('error', r, { once: true }); }));
     Promise.all(listo).then(() => setTimeout(abrir, Math.max(0, 2300 - (performance.now() - t0))));
     setTimeout(abrir, 4200);
-    setTimeout(() => { if (!ido && $('[data-llegada-mesa]', llegada)?.textContent) navigator.vibrate?.(22); }, 1150);
+    setTimeout(() => { if (!ido && $('[data-llegada-mesa]', llegada)?.textContent) if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(22); }, 1150);
     llegada.addEventListener('click', abrir);
   } else llegada?.remove();
 
