@@ -426,7 +426,22 @@ export function paginas(ctx0) {
 
   // ---- .ics de los próximos
   const ics = proximos.map((e) => ({ ruta: `/eventos/${e.id}.ics`, archivo: `eventos/${e.id}.ics`, texto: ctx0.ics(e) }));
-  return { paginas: out, extras: ics, redirecciones: redirecciones(todos) };
+  return { paginas: out, extras: ics, redirecciones: redirecciones(todos), atajos: atajos() };
+}
+
+// Atajos del menú digital (etiquetas NFC de las mesas, tarjetas y QR impresos): todo a nombre de Súper Machi, en su dominio.
+// Son temporales (307) a propósito: si el menú cambia de dirección se cambia MENU aquí y nada impreso ni grabado se toca.
+const MENU = 'https://supermachi-menu.vercel.app'; // pasa a https://menu.supermachirestaurante.com cuando exista su CNAME en GoDaddy
+const RESENA_GOOGLE = 'https://search.google.com/local/writereview?placeid=ChIJw_ZNxwa52YgRL_JvG1Dsbbw';
+function atajos() {
+  return [
+    ['/mesa/:n(\\d{1,3})/', `${MENU}/?src=nfc-mesa&mesa=:n`], // la etiqueta NFC de cada mesa
+    ['/m/:n(\\d{1,3})/', `${MENU}/?src=qr-mesa&mesa=:n`], // el QR de la tarjeta de cada mesa
+    ['/carta/', `${MENU}/?src=qr-mesa`], // QR y etiquetas sin mesa
+    ['/carta/en/', `${MENU}/en/?src=qr-mesa`],
+    ['/nfc/', `${MENU}/?src=nfc`],
+    ['/resena/', RESENA_GOOGLE], // tarjetitas del porta-cuentas
+  ];
 }
 
 function redirecciones(todos) {

@@ -159,7 +159,7 @@ const ctx0 = {
 };
 
 // ---------------------------------------------------------------- páginas
-const { paginas: lista, extras, redirecciones } = paginas(ctx0);
+const { paginas: lista, extras, redirecciones, atajos = [] } = paginas(ctx0);
 for (const p of lista) {
   const destino = p.archivo ? path.join(salida, p.archivo) : path.join(salida, p.ruta, 'index.html');
   fs.mkdirSync(path.dirname(destino), { recursive: true });
@@ -191,7 +191,8 @@ const vercel = {
   $schema: 'https://openapi.vercel.sh/vercel.json',
   cleanUrls: true,
   trailingSlash: true,
-  redirects: redirecciones.map(([source, destination]) => ({ source, destination, permanent: true })),
+  // primero los atajos temporales (307) del menú digital; después las URL viejas, permanentes (308)
+  redirects: [...atajos.map(([source, destination]) => ({ source, destination, permanent: false })), ...redirecciones.map(([source, destination]) => ({ source, destination, permanent: true }))],
   headers: [
     { source: '/(.*)', headers: cabeceras },
     { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },

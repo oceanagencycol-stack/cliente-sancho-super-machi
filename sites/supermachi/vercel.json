@@ -4,6 +4,36 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/mesa/:n(\\d{1,3})/",
+      "destination": "https://supermachi-menu.vercel.app/?src=nfc-mesa&mesa=:n",
+      "permanent": false
+    },
+    {
+      "source": "/m/:n(\\d{1,3})/",
+      "destination": "https://supermachi-menu.vercel.app/?src=qr-mesa&mesa=:n",
+      "permanent": false
+    },
+    {
+      "source": "/carta/",
+      "destination": "https://supermachi-menu.vercel.app/?src=qr-mesa",
+      "permanent": false
+    },
+    {
+      "source": "/carta/en/",
+      "destination": "https://supermachi-menu.vercel.app/en/?src=qr-mesa",
+      "permanent": false
+    },
+    {
+      "source": "/nfc/",
+      "destination": "https://supermachi-menu.vercel.app/?src=nfc",
+      "permanent": false
+    },
+    {
+      "source": "/resena/",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJw_ZNxwa52YgRL_JvG1Dsbbw",
+      "permanent": false
+    },
+    {
       "source": "/nuestro-menu/",
       "destination": "/menu/",
       "permanent": true
