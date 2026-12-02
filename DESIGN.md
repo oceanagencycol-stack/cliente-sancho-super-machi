@@ -111,3 +111,19 @@ Con movimiento reducido, el sol salta sin girar, el halo no late y no corre ning
   - Lo decorativo va con `aria-hidden`; lo escrito a mano sobre una foto lleva una sombra debajo para leerse en cualquier foto.
   - Todo respeta `prefers-reduced-motion`.
   - Las animaciones por scroll van dentro de `@supports (animation-timeline: …)`.
+
+## El menú digital de Súper Machi — «abre la casa» (1-dic-2026)
+
+Juan pidió un menú «más brutal e inmersivo», con la identidad de Súper Machi. Se toma la voz de su Instagram (titulares
+blancos en mayúsculas condensadas con sombra dura, cajas rojas para lo que importa, comida oscura y fuego) sobre la paleta
+de arriba:
+
+- **La llegada:** al tocar la etiqueta o escanear, una pared de ladrillo (patrón SVG propio) encendida desde abajo por la
+  brasa, con chispas que suben (canvas); el logo se enciende, «Bienvenidos a la casa» en Machi Display y el sello rojo
+  «Mesa N» (el teléfono vibra en Android). Una barra de brasa muestra la carga real: la pared se abre en dos puertas cuando
+  la portada ya cargó (2,3 s mínimo, 4,2 s máximo). Una vez por visita; se salta tocándola; nada con movimiento reducido.
+- **La portada:** «LA CARTA» en Machi Display 900, el lema «Fuego en la cocina · show en la sala» en caja roja y chispas
+  sobre el video de la cocina.
+- **Cada sección abre como un cartel:** su foto a todo lo ancho, el nombre en mayúsculas condensadas, la cuenta de platos en
+  caja roja y el número en contorno detrás; la foto se desplaza con el scroll (solo donde hay scroll-driven animations).
+  Los nombres de los platos siguen en Machi Serif.

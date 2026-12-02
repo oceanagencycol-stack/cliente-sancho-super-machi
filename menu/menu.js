@@ -71,13 +71,48 @@
     pintar(); setInterval(pintar, 60000);
   }
 
-  // ---------- la llegada: el telón se va solo (CSS) o al tocarlo; después se quita del todo
-  const llegada = $('[data-llegada]');
-  if (document.documentElement.classList.contains('llega') && llegada) {
-    const fin = () => { document.documentElement.classList.remove('llega', 'entro'); llegada.remove(); };
-    llegada.addEventListener('click', () => document.documentElement.classList.add('entro'));
-    llegada.addEventListener('animationend', (e) => { if (e.animationName === 'telon') fin(); });
-    setTimeout(fin, 3400);
+  // ---------- brasas: chispas que suben (canvas). Solo con movimiento; se duermen fuera de pantalla o con la pestaña oculta.
+  const brasas = (cv) => {
+    if (REDUCIDO || !cv?.getContext) return () => {};
+    const cx = cv.getContext('2d'); const n = +cv.dataset.brasas || 30; let w = 0; let h = 0; let raf = 0; let vivo = true; let visible = true;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const medir = () => { const r = cv.getBoundingClientRect(); w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const nueva = (y) => ({ x: Math.random() * w, y: y ?? h + Math.random() * h * 0.3, r: 0.6 + Math.random() * 1.9, v: 0.35 + Math.random() * 1.1, f: Math.random() * 6.28, d: 0.4 + Math.random() * 0.9, a: 0.5 + Math.random() * 0.5 });
+    medir(); const ps = Array.from({ length: n }, () => nueva(Math.random() * h));
+    const paso = () => {
+      if (!vivo) return;
+      cx.clearRect(0, 0, w, h); cx.globalCompositeOperation = 'lighter';
+      for (const p of ps) {
+        p.y -= p.v; p.f += 0.03; p.x += Math.sin(p.f) * p.d * 0.6;
+        const vida = Math.max(0, Math.min(1, p.y / h)); const al = p.a * vida;
+        if (p.y < -10 || al <= 0.02) Object.assign(p, nueva());
+        const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        g.addColorStop(0, `rgba(255,214,140,${al})`); g.addColorStop(0.35, `rgba(247,146,43,${al * 0.7})`); g.addColorStop(1, 'rgba(188,45,39,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r * 4, 0, 6.28); cx.fill();
+      }
+      raf = visible && !document.hidden ? requestAnimationFrame(paso) : 0;
+    };
+    const seguir = () => { if (vivo && !raf && visible && !document.hidden) raf = requestAnimationFrame(paso); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; seguir(); }).observe(cv);
+    document.addEventListener('visibilitychange', seguir); addEventListener('resize', medir);
+    seguir();
+    return () => { vivo = false; cancelAnimationFrame(raf); };
+  };
+  brasas($('.escena__brasas'));
+
+  // ---------- la llegada: la pared se abre cuando la portada ya cargó (mínimo 2,3 s para el sello de la mesa; máximo 4,2 s)
+  const llegada = $('[data-llegada]'); const raiz = document.documentElement;
+  if (raiz.classList.contains('llega') && llegada) {
+    const t0 = performance.now(); const apagar = brasas($('[data-brasas]', llegada)); let ido = false;
+    const fin = () => { raiz.classList.remove('llega', 'abre'); apagar(); llegada.remove(); };
+    const abrir = () => { if (ido) return; ido = true; raiz.classList.add('abre'); setTimeout(fin, 1050); };
+    const poster = $('.video__poster img');
+    const listo = [document.fonts?.ready];
+    if (poster && !poster.complete) listo.push(new Promise((r) => { poster.addEventListener('load', r, { once: true }); poster.addEventListener('error', r, { once: true }); }));
+    Promise.all(listo).then(() => setTimeout(abrir, Math.max(0, 2300 - (performance.now() - t0))));
+    setTimeout(abrir, 4200);
+    setTimeout(() => { if (!ido && $('[data-llegada-mesa]', llegada)?.textContent) navigator.vibrate?.(22); }, 1150);
+    llegada.addEventListener('click', abrir);
   } else llegada?.remove();
 
   // ---------- hojas (ficha, secciones, pedido, mesero): abren con <dialog>, cierran con un deslizamiento hacia abajo

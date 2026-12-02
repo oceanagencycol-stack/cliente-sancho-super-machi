@@ -73,7 +73,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 resultado' : `${n} resultados`), secciones: 'Secciones de la carta', seccionesBoton: 'Secciones', promos: 'Promociones', filtros: 'Filtrar la carta',
     fCompartir: 'Para compartir', fOferta: 'En la oferta', fHH: 'Happy hour',
     oferta: 'En la oferta', hh: 'Happy hour', personas: (n) => `${n} personas`, barril: 'También de barril', copa: 'Copa', botella: 'Botella',
-    referencia: 'Imagen de referencia', referenciaCorta: 'Referencia', bienvenidos: 'Bienvenidos a la casa', dias: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], hasta: (h) => `hasta las ${h}`, precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
+    referencia: 'Imagen de referencia', referenciaCorta: 'Referencia', bienvenidos: 'Bienvenidos a la casa', encendiendo: 'Encendiendo la brasa', lema: 'Fuego en la cocina · show en la sala', dias: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], hasta: (h) => `hasta las ${h}`, precios: 'Pregunta los precios a tu mesero.', reservar: 'Reservar por WhatsApp', web: 'Shows y reservas',
     como: 'Cómo llegar', con: 'También:', cerrar: 'Cerrar', ver: 'Ver', firma: 'Especialidad de la casa', crudo: 'Ver el aviso sobre alimentos crudos al final de la carta',
     anotar: 'Anotar', quitar: 'Quitar uno', anotarBoton: 'Anotar en mi pedido', anotado: (n) => `${n} en tu pedido`, pedido: 'Mi pedido', verPedido: 'Ver pedido',
     pedidoVacio: 'Toca «+» en un plato para anotarlo. Tu pedido se guarda solo en este teléfono.', mesa: 'Mesa', mesaAyuda: 'Número de mesa (opcional)', mesaN: (n) => `Mesa ${n}`, desdeMesa: (n) => `(mesa ${n})`,
@@ -91,7 +91,7 @@ const T = {
     resultados: (n) => (n === 1 ? '1 result' : `${n} results`), secciones: 'Menu sections', seccionesBoton: 'Sections', promos: 'Specials', filtros: 'Filter the menu',
     fCompartir: 'To share', fOferta: 'In the deal', fHH: 'Happy hour',
     oferta: 'In the deal', hh: 'Happy hour', personas: (n) => `serves ${n}`, barril: 'Also on draft', copa: 'Glass', botella: 'Bottle',
-    referencia: 'Reference image', referenciaCorta: 'Reference', bienvenidos: 'Welcome to the house', dias: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hasta: (h) => `until ${h}`, precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
+    referencia: 'Reference image', referenciaCorta: 'Reference', bienvenidos: 'Welcome to the house', encendiendo: 'Firing up the grill', lema: 'Fire in the kitchen · show in the house', dias: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hasta: (h) => `until ${h}`, precios: 'Ask your server for prices.', reservar: 'Book on WhatsApp', web: 'Shows & bookings',
     como: 'Directions', con: 'Also:', cerrar: 'Close', ver: 'See', firma: 'Signature dish', crudo: 'See the note on raw food at the end of the menu',
     anotar: 'Add', quitar: 'Remove one', anotarBoton: 'Add to my order', anotado: (n) => `${n} in your order`, pedido: 'My order', verPedido: 'View order',
     pedidoVacio: 'Tap «+» on a dish to add it. Your order is saved only on this phone.', mesa: 'Table', mesaAyuda: 'Table number (optional)', mesaN: (n) => `Table ${n}`, desdeMesa: (n) => `(table ${n})`,
@@ -201,9 +201,16 @@ function seccion(s, l, n) {
   else if (s.estilo === 'lista') cuerpo = `<ul class="lista" role="list">${visibles(s.platos).map((p) => filaLista(p, l, s)).join('')}</ul>`;
   else cuerpo = `<ul class="platos" role="list">${visibles(s.platos).map((p) => plato(p, l, s)).join('')}</ul>`;
   return `<section class="seccion seccion--${esc(s.estilo || 'platos')}" id="s-${esc(s.id)}" aria-labelledby="t-${esc(s.id)}" data-orden="${n}">
-  <header class="seccion__cabeza"><p class="seccion__num" aria-hidden="true">${String(n + 1).padStart(2, '0')}</p><h2 class="seccion__titulo" id="t-${esc(s.id)}">${esc(s[l])}</h2><p class="seccion__cuenta">${T[l].platos(cuenta(s))}</p>${nota}${aviso}</header>
+  ${cartel(s, l, n)}${nota || aviso ? `<div class="seccion__notas">${nota}${aviso}</div>` : ''}
   ${cuerpo}
 </section>`;
+}
+
+// el cartel de la sección: su foto (la misma del panel de secciones) detrás del título, como los flyers de la casa
+function cartel(s, l, n) {
+  const p = portadaSeccion(s);
+  const f = p ? `<figure class="cartel-s__foto"><img src="/fotos/${archivoFoto(p.foto)}-ancha.webp" srcset="/fotos/${archivoFoto(p.foto)}-640.webp 640w, /fotos/${archivoFoto(p.foto)}-ancha.webp 1280w" sizes="100vw" width="1280" height="720" alt="" loading="lazy" decoding="async" style="object-position:${p.foto.foco[0]}% ${p.foto.foco[1]}%">${p.foto.tipo === 'referencia' ? `<span class="foto__ref" title="${T[l].referencia}"><span aria-hidden="true">${T[l].referenciaCorta}</span><span class="oculto">${T[l].referencia}</span></span>` : ''}</figure>` : '';
+  return `<header class="seccion__cabeza cartel-s${p ? '' : ' cartel-s--sin'}">${f}<p class="cartel-s__num" aria-hidden="true">${String(n + 1).padStart(2, '0')}</p><h2 class="seccion__titulo" id="t-${esc(s.id)}">${esc(s[l])}</h2><p class="seccion__cuenta">${T[l].platos(cuenta(s))}</p></header>`;
 }
 
 // la foto que representa cada sección en el panel de secciones: primero una real, si no la primera que haya
@@ -298,12 +305,14 @@ function escena(l) {
   return `<section class="escena" aria-labelledby="titulo">
   <div class="video escena__video" data-video>
     <picture class="video__poster"><source media="(max-width: 47.99rem)" type="image/avif" srcset="${base}-telefono.avif"><source media="(max-width: 47.99rem)" type="image/webp" srcset="${base}-telefono.webp"><source type="image/avif" srcset="${base}-escritorio.avif"><img src="${base}-escritorio.webp" width="${ESCENA.escritorio.ancho}" height="${ESCENA.escritorio.alto}" alt="" fetchpriority="high" decoding="async"></picture>
+    <canvas class="escena__brasas" data-brasas="26" aria-hidden="true"></canvas>
     <video class="video__clip" muted playsinline loop preload="none" disablepictureinpicture data-telefono="${base}-telefono" data-escritorio="${base}-escritorio" aria-hidden="true" tabindex="-1"></video>
     <button class="video__pausa redondo" type="button" data-video-pausa aria-pressed="false" data-pausa="${t.pausa}" data-play="${t.play}" aria-label="${t.pausa}">${ICONO.pausa}${ICONO.play}</button>
   </div>
   <div class="escena__texto">
     <p class="escena__sobre">${t.sobre}</p>
     <h1 class="escena__titulo" id="titulo">${LLAMA}<span>${t.titulo}</span></h1>
+    <p class="escena__lema"><span>${t.lema}</span></p>
     <p class="escena__bajada">${t.bajada}</p>
     <p class="escena__plato" aria-hidden="true" data-tramos='${esc(JSON.stringify(tramos))}'><span data-tramo>${esc(tramos[0].n)}</span></p>
     <a class="escena__bajar" href="#carta-inicio">${t.verCarta}${ICONO.abajo}</a>
@@ -336,7 +345,7 @@ function pagina(l) {
 <style>${CSS}</style>
 </head>
 <body>
-<div class="llegada" data-llegada aria-hidden="true"><div class="llegada__luz"></div><img class="llegada__logo" src="/marca/supermachi-logo-noche.svg" width="237" height="200" alt=""><p class="llegada__hola">${t.bienvenidos}</p><p class="llegada__mesa" data-llegada-mesa></p></div>
+<div class="llegada" data-llegada aria-hidden="true"><div class="llegada__puerta llegada__puerta--i"></div><div class="llegada__puerta llegada__puerta--d"></div><canvas class="llegada__brasas" data-brasas="60"></canvas><div class="llegada__luz"></div><div class="llegada__centro"><img class="llegada__logo" src="/marca/supermachi-logo-noche.svg" width="237" height="200" alt=""><p class="llegada__hola">${t.bienvenidos}</p><p class="llegada__mesa" data-llegada-mesa></p></div><div class="llegada__carga"><i></i><span>${t.encendiendo}</span></div></div>
 <script>(()=>{try{const q=new URLSearchParams(location.search);const s=q.get('src')||'';const m=(q.get('mesa')||'').replace(/[^\\dA-Za-z-]/g,'').slice(0,4);
 if(!/^(nfc|qr)/.test(s)||sessionStorage.getItem('supermachi-menu:llegada')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 sessionStorage.setItem('supermachi-menu:llegada','1');document.documentElement.classList.add('llega');
