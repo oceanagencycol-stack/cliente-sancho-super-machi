@@ -8,8 +8,8 @@ Escribe en menu/nfc/:
   - *-carta.pdf ....................... las mismas tarjetas de mesa, 2 por hoja carta con marcas de corte (cualquier impresora)
   - tarjetas-resena-cuenta.pdf ....... 10 tarjetitas de 3.5×2 in por hoja carta, para el porta-cuentas: QR directo a la reseña de Google
   - *-vista.png ...................... vistas para revisar
-Cada QR se comprueba con zxing-cpp (también pequeño). Las direcciones son las fijas de Ocean (qr.oceanindustries.com.co),
-que redirigen al menú: lo impreso no cambia aunque cambie el destino.
+Cada QR se comprueba con zxing-cpp (también pequeño). Las direcciones son del dominio del restaurante (supermachirestaurante.com, atajos temporales
+en web/sites/supermachi.mjs), que redirigen al menú: lo impreso no cambia aunque cambie el destino.
 
 Uso: python3 menu/tools/nfc.py [mesas] [desde]     (por defecto 40 mesas desde la 1; segno, Pillow, zxing-cpp, playwright)
 """
@@ -19,10 +19,10 @@ from PIL import Image
 
 MESAS = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 DESDE = int(sys.argv[2]) if len(sys.argv) > 2 else 1
-BASE = 'https://qr.oceanindustries.com.co/supermachi'
-URL_GENERICA = BASE                     # 307 → menú con ?src=qr-mesa
-URL_MESA = BASE + '/m/{}'               # 307 → menú con ?src=qr-mesa&mesa=N (la etiqueta NFC usa /supermachi/N)
-URL_RESENA = BASE + '/resena'           # 307 → formulario de reseña de Google (tarjetita para el porta-cuentas)
+BASE = 'https://supermachirestaurante.com'
+URL_GENERICA = BASE + '/carta/'         # 307 → menú con ?src=qr-mesa
+URL_MESA = BASE + '/m/{}/'              # 307 → menú con ?src=qr-mesa&mesa=N (la etiqueta NFC usa /mesa/N/)
+URL_RESENA = BASE + '/resena/'          # 307 → formulario de reseña de Google (tarjetita para el porta-cuentas)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(RAIZ, 'menu/nfc')
 TINTA = '#150D0B'; ROJO = '#BC2D27'; BRASA = '#F7922B'; CREMA = '#F2E6D0'; CAFE = '#5a3a2e'
@@ -114,16 +114,16 @@ with sync_playwright() as p:
             if err: fallos.append(nombre)
 
     # 1. tarjeta genérica
-    page.set_content(html(CSS_TARJETA, tarjeta(qr_svg(URL_GENERICA), 'qr.oceanindustries.com.co/supermachi'))); page.wait_for_timeout(300)
+    page.set_content(html(CSS_TARJETA, tarjeta(qr_svg(URL_GENERICA), 'supermachirestaurante.com/carta'))); page.wait_for_timeout(300)
     page.pdf(path=os.path.join(OUT, 'tarjeta-nfc-4x6in.pdf'), width='4in', height='6in', print_background=True)
     vista('tarjeta-nfc-4x6in', 4, 6, URL_GENERICA)
 
     # 2. una tarjeta por mesa (el QR también anota la mesa)
     mesas = range(DESDE, DESDE + MESAS)
-    page.set_content(html(CSS_TARJETA, ''.join(tarjeta(qr_svg(URL_MESA.format(m)), f'qr.oceanindustries.com.co/supermachi/m/{m}', m) for m in mesas))); page.wait_for_timeout(500)
+    page.set_content(html(CSS_TARJETA, ''.join(tarjeta(qr_svg(URL_MESA.format(m)), f'supermachirestaurante.com/m/{m}', m) for m in mesas))); page.wait_for_timeout(500)
     page.pdf(path=os.path.join(OUT, 'tarjetas-nfc-mesas-4x6in.pdf'), width='4in', height='6in', print_background=True)
     for m in (mesas[0], mesas[-1]):  # se revisan la primera y la última
-        page.set_content(html(CSS_TARJETA, tarjeta(qr_svg(URL_MESA.format(m)), f'qr.oceanindustries.com.co/supermachi/m/{m}', m))); page.wait_for_timeout(200)
+        page.set_content(html(CSS_TARJETA, tarjeta(qr_svg(URL_MESA.format(m)), f'supermachirestaurante.com/m/{m}', m))); page.wait_for_timeout(200)
         vista(f'tarjeta-nfc-mesa-{m}', 4, 6, URL_MESA.format(m))
 
     # 2b. las tarjetas de mesa en hoja carta (8.5×11): dos de 4×6 lado a lado, con marcas de corte, para cualquier impresora
@@ -143,9 +143,9 @@ body{background:#fff}.hoja .p{background:#F2E6D0}'''
             par = tarjetas[i:i + 2]
             hojas.append(f'<div class="hoja">{"".join(par)}{marcas}<p class="pie-h">Súper Machi · tarjetas de mesa 4×6 in · imprimir al 100 % (tamaño real), cartulina mate · cortar por las marcas</p></div>')
         return html(css, ''.join(hojas))
-    page.set_content(en_carta([tarjeta(qr_svg(URL_MESA.format(m)), f'qr.oceanindustries.com.co/supermachi/m/{m}', m) for m in mesas])); page.wait_for_timeout(500)
+    page.set_content(en_carta([tarjeta(qr_svg(URL_MESA.format(m)), f'supermachirestaurante.com/m/{m}', m) for m in mesas])); page.wait_for_timeout(500)
     page.pdf(path=os.path.join(OUT, 'tarjetas-nfc-mesas-carta.pdf'), width='8.5in', height='11in', print_background=True)
-    gen = tarjeta(qr_svg(URL_GENERICA), 'qr.oceanindustries.com.co/supermachi')
+    gen = tarjeta(qr_svg(URL_GENERICA), 'supermachirestaurante.com/carta')
     page.set_content(en_carta([gen, gen])); page.wait_for_timeout(300)
     page.pdf(path=os.path.join(OUT, 'tarjeta-nfc-carta.pdf'), width='8.5in', height='11in', print_background=True)
     vista('tarjeta-nfc-carta', 8.5, 11)

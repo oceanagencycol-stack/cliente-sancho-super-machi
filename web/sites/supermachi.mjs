@@ -441,6 +441,7 @@ function atajos() {
     ['/carta/en/', `${MENU}/en/?src=qr-mesa`],
     ['/nfc/', `${MENU}/?src=nfc`],
     ['/resena/', RESENA_GOOGLE], // tarjetitas del porta-cuentas
+    ['/grabar/', `${MENU}/grabar/`], // la página para grabar las etiquetas (uso interno)
   ];
 }
 

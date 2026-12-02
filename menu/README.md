@@ -4,9 +4,14 @@ La carta completa del restaurante, sin precios, en español (`/`) y en inglés (
 desde el QR de las mesas.
 
 - **Dirección pública:** https://supermachi-menu.vercel.app (proyecto de Vercel `supermachi-menu`, Root `sites/supermachi-menu`).
-- **Dirección del QR (fija, la que va impresa):** https://qr.oceanindustries.com.co/supermachi. Redirige con 307 (temporal) al
-  menú, así que si el menú cambia de dirección se cambia el destino y el QR impreso sigue sirviendo. El redireccionador
-  vive en `ocean-brain/servicios/qr/` (proyecto de Vercel `ocean-qr`).
+- **Direcciones fijas, a nombre del restaurante (desde el 2026-12-01):** todo lo que se graba o se imprime usa
+  `supermachirestaurante.com`: `/mesa/N/` (etiqueta NFC de la mesa N), `/m/N/` (QR de la tarjeta de la mesa N), `/carta/`
+  (QR sin mesa), `/nfc/` (etiqueta sin mesa), `/resena/` (reseña en Google) y `/grabar/` (página para grabar las etiquetas).
+  Son atajos temporales (307) en `web/sites/supermachi.mjs` (`atajos()`): si el menú cambia de dirección se cambia `MENU` ahí
+  y nada impreso ni grabado se toca. El dominio propio del menú, `menu.supermachirestaurante.com`, ya está en el proyecto
+  de Vercel; falta su CNAME en GoDaddy (`menu` → `cname.vercel-dns.com`) para pasar `MENU` a él.
+- **Direcciones viejas (siguen sirviendo):** el QR impreso el 2026-11-10 lleva https://qr.oceanindustries.com.co/supermachi
+  (redireccionador `ocean-qr` en `ocean-brain/servicios/qr/`); sigue llevando al menú. Lo nuevo ya no se imprime con esa dirección.
 - **Archivos para imprimir el QR:** `menu/qr/` (SVG, PNG de 4000 px y PDF).
 
 ## Lo que hace el cliente en la mesa
@@ -49,10 +54,10 @@ desde el QR de las mesas.
   (comprobado: conserva los `utm_*`). Se enciende con `"club": {"activo": true}` en `carta.json` cuando Juan dé el visto
   bueno: antes conviene que el restaurante confirme el premio y que Wallet esté activo (Google: llave de la cuenta de
   servicio en Integraciones; Apple: cuenta Apple Developer). Sin Wallet, el cliente igual recibe su tarjeta web con QR.
-- **Etiquetas NFC de mesa (desde el 2026-12-01):** cada etiqueta lleva `https://qr.oceanindustries.com.co/supermachi/<mesa>`,
+- **Etiquetas NFC de mesa (desde el 2026-12-01):** cada etiqueta lleva `https://supermachirestaurante.com/mesa/<mesa>/`,
   que redirige (307) a `…/?src=nfc-mesa&mesa=<mesa>`. El menú anota esa mesa en «Mi pedido», avisa «Estás en la mesa N» y
-  quita `mesa` de la dirección (un enlace compartido no lleva la mesa de otro). Etiquetas sin mesa: `…/supermachi/nfc`.
-  Se graban desde https://qr.oceanindustries.com.co/grabar/supermachi (redireccionador en `ocean-brain/servicios/qr/`).
+  quita `mesa` de la dirección (un enlace compartido no lleva la mesa de otro). Etiquetas sin mesa: `supermachirestaurante.com/nfc/`.
+  Se graban desde https://supermachirestaurante.com/grabar/ (la página vive en `menu/public/grabar/`).
 - **Origen del escaneo:** el QR redirige a `…/?src=qr-mesa`; el menú lo conserva al cambiar de idioma y lo pasa al club.
 
 ## Cómo se edita (sin tocar nada impreso)

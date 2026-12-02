@@ -1,6 +1,6 @@
 """QR de la carta de Súper Machi para imprimir (mesas y pósteres).
 
-Codifica la dirección FIJA de Ocean (redirige con 307 al menú), nunca la del menú: así el QR impreso sigue
+Codifica la dirección FIJA del restaurante, supermachirestaurante.com/carta/ (redirige con 307 al menú), nunca la del menú: así el QR impreso sigue
 sirviendo aunque el menú cambie de lugar. Corrección de errores H (aguanta ~30 % de daño, y la llama del centro).
 Escribe en menu/qr/: SVG y PNG de 4000 px (QR solo y con la llama), PDF de mesa (4×6 in) y de póster (11×17 in),
 y comprueba que cada archivo se lee con un lector de QR (zxing-cpp, el de los teléfonos Android). Uso: python3 menu/tools/qr.py  (segno, Pillow, zxing-cpp, playwright)
@@ -9,7 +9,7 @@ import base64, io, os, re, sys
 import segno, zxingcpp
 from PIL import Image
 
-URL = 'https://qr.oceanindustries.com.co/supermachi'
+URL = 'https://supermachirestaurante.com/carta/'
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(RAIZ, 'menu/qr')
 TINTA = '#150D0B'
@@ -67,7 +67,7 @@ h1 small{{display:block;font-family:T;font-weight:400;font-size:{.15*e}in;margin
 </style></head><body><div class="p"><div class="logo">{LOGO}</div>
 <h1>Escanea y mira<br>la carta<small>Scan to see the menu</small></h1>
 <div class="qr">{qr_svg}</div>
-<p class="u">qr.oceanindustries.com.co/supermachi</p>
+<p class="u">supermachirestaurante.com/carta</p>
 <p class="pie">7931 NW 2nd St, Miami · 305-266-3226</p></div></body></html>"""
 
 from playwright.sync_api import sync_playwright

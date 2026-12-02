@@ -34,6 +34,11 @@
       "permanent": false
     },
     {
+      "source": "/grabar/",
+      "destination": "https://supermachi-menu.vercel.app/grabar/",
+      "permanent": false
+    },
+    {
       "source": "/nuestro-menu/",
       "destination": "/menu/",
       "permanent": true
