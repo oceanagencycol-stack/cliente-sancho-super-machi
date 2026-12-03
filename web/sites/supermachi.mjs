@@ -71,7 +71,7 @@ function pie(ctx, { alterna }) {
 function acciones(ctx) {
   const { lang, local } = ctx; const ui = UI[lang];
   return h`<nav class="acciones" aria-label="${lang === 'en' ? 'Quick actions' : 'Acciones rápidas'}">
-  <a href="${wa(local.whatsapp, t(MSG.reservar, lang))}" rel="noopener" data-ev="click_whatsapp" class="acciones__principal">${ui.reservar}</a>
+  ${ctx.reservarAqui ? h`<a href="#reservar" data-wa="${wa(local.whatsapp, t(MSG.reservar, lang))}" class="acciones__principal">${ui.reservar}</a>` : h`<a href="${wa(local.whatsapp, t(MSG.reservar, lang))}" rel="noopener" data-ev="click_whatsapp" class="acciones__principal">${ui.reservar}</a>`}
   <a href="${tel(local.telefono)}" data-ev="click_call">${ui.llamar}</a>
   <a href="${local.mapa}" rel="noopener" data-ev="click_directions">${lang === 'en' ? 'Map' : 'Mapa'}</a>
   <a href="${R.menu[lang]}">${ui.menu}</a>
@@ -79,70 +79,133 @@ function acciones(ctx) {
 }
 
 // ---------------------------------------------------------------- la firma: la pared de carteles
-function cartel(ctx, e, { pasado, eager = false, sizes = '(min-width: 1100px) 260px, (min-width: 700px) 30vw, 46vw' }) {
+const subDe = (e, lang) => (lang === 'en' && e.subtitulo_en ? e.subtitulo_en : e.subtitulo) || '';
+const selloCorto = (e, lang) => { const s = sello(e.fecha, lang); return `${s.dia} ${s.num} ${s.mes}`; };
+// «esta noche» / «mañana»: la web lo escribe con la hora de Miami (supermachi.js), porque el build puede ser de días antes
+const pronto = (cls = 'marca marca--pronto') => h`<span class="${cls}" data-relativo hidden></span>`;
+
+// un cartel próximo: el flyer limpio (nada encima de lo que ya dice) y debajo su placa: el sello con la fecha, el artista y
+// qué noche es. Un cartel pasado sigue apagado en la pared del archivo, con «Ya pasó».
+function cartel(ctx, e, { pasado, eager = false, sizes = '(min-width: 1100px) 260px, (min-width: 700px) 30vw, 46vw', ancla = false }) {
   const { lang } = ctx; const s = sello(e.fecha, lang);
-  return h`<li class="cartel${pasado ? ' cartel--pasado' : ''}" data-fecha="${e.fecha}">
+  if (pasado) return h`<li class="cartel cartel--pasado" data-fecha="${e.fecha}">
     <a href="${evRuta(e.id, lang)}" class="cartel__enlace">
       ${foto(ctx, e.id, { flyer: true, sizes, cls: 'cartel__foto', eager, alt: `${e.artista} · ${fechaLarga(e.fecha, lang)}` })}
       <span class="cartel__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></span>
-      ${cuando(pasado, () => h`<span class="cartel__ya" aria-hidden="true">${lang === 'en' ? 'Past show' : 'Ya pasó'}</span>`)}
-      ${cuando(!pasado && e.agotado, () => h`<span class="cartel__ya cartel__agotado">${lang === 'en' ? 'Sold out' : 'Agotado'}</span>`)}
+      <span class="cartel__ya" aria-hidden="true">${lang === 'en' ? 'Past show' : 'Ya pasó'}</span>
       <span class="cartel__pie"><span class="cartel__artista">${e.artista}</span><span class="cartel__fecha">${fechaLarga(e.fecha, lang)}</span></span>
+    </a>
+  </li>`;
+  const sub = subDe(e, lang);
+  return h`<li class="cartel cartel--prox${e.agotado ? ' cartel--agotado' : ''}" data-fecha="${e.fecha}"${raw(ancla ? ` id="show-${e.id}"` : '')}>
+    <a href="${evRuta(e.id, lang)}" class="cartel__enlace">
+      <span class="cartel__flyer">${foto(ctx, e.id, { flyer: true, sizes, cls: 'cartel__foto', eager, alt: '' })}
+        ${e.agotado ? h`<span class="marca marca--agotado">${lang === 'en' ? 'Sold out' : 'Agotado'}</span>` : pronto()}</span>
+      <span class="cartel__placa">
+        <span class="cartel__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></span>
+        <span class="cartel__texto">
+          <span class="cartel__artista">${e.artista}</span>
+          ${cuando(sub, () => h`<span class="cartel__sub">${sub}</span>`)}
+          <span class="oculto-visual">${fechaLarga(e.fecha, lang)}</span>
+        </span>
+      </span>
     </a>
   </li>`;
 }
 
-const pared = (ctx, evs, opts = {}) => h`<ol class="pared${opts.cls ? ' ' + opts.cls : ''}" role="list">${evs.map((e, i) => cartel(ctx, e, { pasado: opts.pasado, eager: opts.eager && i < (opts.eagerN ?? 2), sizes: opts.sizes }))}</ol>`;
+// la pared: los próximos en filas que se leen en orden; el archivo, en aparejo de ladrillo (las columnas alternas bajan)
+const pared = (ctx, evs, opts = {}) => h`<ol class="pared${opts.pasado ? ' pared--aparejo' : ''}${opts.cls ? ' ' + opts.cls : ''}" role="list">${evs.map((e, i) => cartel(ctx, e, { pasado: opts.pasado, eager: opts.eager && i < (opts.eagerN ?? 2), sizes: opts.sizes, ancla: opts.ancla }))}</ol>`;
 
-// ---------------------------------------------------------------- el plano de la sala y la reserva
-const MESAS = {
-  vip: [[42, 105, 38, 64, 4], [42, 176, 38, 64, 4], [123, 145, 64, 38, 2], [207, 145, 64, 38, 2], [376, 145, 64, 38, 2], [456, 145, 64, 38, 2],
-    [555, 105, 38, 64, 4], [555, 176, 38, 64, 4], [48, 262, 64, 38, 4], [132, 262, 64, 38, 4], [297, 262, 64, 38, 4], [377, 262, 64, 38, 4], [467, 262, 64, 38, 4]],
-  'salon-1': [[150, 355, 64, 36, 2], [233, 355, 64, 36, 2], [293, 355, 64, 36, 2], [481, 355, 64, 36, 2], [559, 372, 40, 64, 2], [559, 447, 40, 64, 4], [559, 522, 40, 64, 6],
-    [388, 403, 64, 36, 2], [223, 451, 64, 36, 2], [312, 451, 64, 36, 2], [388, 451, 64, 36, 4], [223, 500, 64, 36, 4], [312, 500, 64, 36, 4], [388, 500, 64, 36, 2],
-    [223, 548, 64, 36, 4], [312, 548, 64, 36, 4], [388, 548, 64, 36, 4]],
-  'salon-2': [[225, 648, 64, 36, 4], [320, 648, 64, 36, 4], [408, 673, 64, 36, 6], [549, 655, 40, 64, 6], [225, 697, 64, 36, 6], [320, 697, 64, 36, 4], [408, 727, 64, 36, 4],
-    [549, 724, 40, 64, 6], [225, 745, 64, 36, 2], [320, 748, 64, 36, 4], [225, 808, 64, 36, 6], [320, 808, 64, 36, 6], [408, 808, 64, 36, 6]],
-  barra: [[36, 425, 48, 18, 1], [36, 452, 48, 18, 1], [36, 479, 48, 18, 1], [36, 506, 48, 18, 1], [36, 533, 48, 18, 1], [36, 560, 48, 18, 1],
-    [36, 662, 48, 18, 1], [36, 689, 48, 18, 1], [36, 716, 48, 18, 1], [36, 743, 48, 18, 1]],
-};
-const ZONAS = { vip: [18, 95, 600, 232], 'salon-1': [106, 343, 512, 262], 'salon-2': [106, 622, 512, 258], barra: [18, 405, 88, 475] };
+// las noches de una misma semana, dichas como se dicen: «Viernes 4 y sábado 5 de diciembre» / «Fri, Dec 4 & Sat, Dec 5»
+function rotuloSemana(evs, lang) {
+  const fechas = [...new Set(evs.map((e) => e.fecha))];
+  const y = (xs, sep, fin) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(sep)}${fin}${xs.at(-1)}`);
+  if (lang === 'en') return y(fechas.map((f) => { const s = sello(f, 'en'); return `${s.dia}, ${s.mes} ${s.num}`; }), ', ', ' & ');
+  const mismoMes = fechas.every((f) => f.slice(0, 7) === fechas[0].slice(0, 7));
+  const partes = fechas.map((f, i) => { const l = fechaLarga(f, 'es'); return mismoMes && i < fechas.length - 1 ? l.replace(/ de \S+$/, '') : l; });
+  const txt = y(partes, ', ', ' y ');
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+const lunes = (iso) => { const [a, m, d] = iso.split('-').map(Number); const t0 = Date.UTC(a, m - 1, d); const dow = (new Date(t0).getUTCDay() + 6) % 7; return new Date(t0 - dow * 864e5).toISOString().slice(0, 10); };
+const agrupar = (evs, clave) => evs.reduce((g, e) => { const k = clave(e); (g.at(-1)?.k === k ? g.at(-1).evs : (g.push({ k, evs: [] }), g.at(-1).evs)).push(e); return g; }, []);
 
-function plano(ctx) {
-  const { lang } = ctx;
-  const nombres = { vip: 'VIP', 'salon-1': lang === 'en' ? 'Room 1' : 'Salón 1', 'salon-2': lang === 'en' ? 'Room 2' : 'Salón 2', barra: lang === 'en' ? 'Bar' : 'Barra' };
-  const etiqueta = { vip: [318, 222], 'salon-1': [160, 512], 'salon-2': [165, 728], barra: [62, 612] };
-  return h`<svg class="plano" viewBox="0 0 640 900" aria-hidden="true" focusable="false">
-    <rect class="plano__escenario" x="150" y="18" width="340" height="52" rx="2"/><text class="plano__escenario-txt" x="320" y="53">${lang === 'en' ? 'STAGE' : 'ESCENARIO'}</text>
-    ${Object.entries(ZONAS).map(([z, [x, y, w, hh]]) => h`<g class="plano__zona" data-zona="${z}"><rect class="plano__area" x="${x}" y="${y}" width="${w}" height="${hh}"/>
-      ${MESAS[z].map(([mx, my, mw, mh, n]) => h`<rect class="plano__mesa" x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="2"/><text class="plano__n" x="${mx + mw / 2}" y="${my + mh / 2 + 6}">${n}</text>`)}
-      <text class="plano__nombre" x="${etiqueta[z][0]}" y="${etiqueta[z][1]}">${nombres[z]}</text></g>`)}
-  </svg>`;
+// la cartelera del mes: la tira de noches (para ver el mes de un vistazo y saltar) y los carteles por semana
+function agenda(ctx, proximos) {
+  const { lang } = ctx; const en = lang === 'en';
+  const meses = agrupar(proximos, (e) => e.fecha.slice(0, 7));
+  return h`<nav class="tira" aria-label="${en ? 'The nights at a glance' : 'Las noches de un vistazo'}"><ol role="list">${proximos.map((e) => { const s = sello(e.fecha, lang); return h`<li><a class="tira__noche${e.agotado ? ' tira__noche--agotada' : ''}" href="#show-${e.id}" data-fecha="${e.fecha}">
+      <span class="tira__dia">${s.dia}</span><b class="tira__num">${s.num}</b><span class="tira__artista">${e.artista}</span>
+      ${e.agotado ? h`<span class="tira__estado">${en ? 'Sold out' : 'Agotado'}</span>` : pronto('tira__estado tira__estado--pronto')}</a></li>`; })}</ol></nav>
+    ${meses.map((m, im) => h`<div class="agenda__mes">
+      <h3 class="agenda__mes-titulo">${((x) => x.charAt(0).toUpperCase() + x.slice(1))(mesAnio(+m.k.slice(0, 4), +m.k.slice(5, 7), lang))}</h3>
+      <div class="agenda__semanas">${agrupar(m.evs, (e) => lunes(e.fecha)).map((sem, is) => h`<div class="agenda__semana agenda__semana--n${Math.min(sem.evs.length, 4)}">
+        <h4 class="agenda__semana-titulo">${rotuloSemana(sem.evs, lang)}</h4>
+        ${pared(ctx, sem.evs, { ancla: true, eager: im === 0 && is === 0 })}
+      </div>`)}</div>
+    </div>`)}`;
 }
 
-function reserva(ctx, { evento = null } = {}) {
-  const { lang, local } = ctx; const ui = UI[lang];
+// el próximo show en grande, con la acción a la mano. Se escriben los tres primeros con mesa; supermachi.js deja ver el
+// primero que no haya pasado (si la web no se vuelve a publicar, el destacado no se queda en un show de ayer)
+function destacado(ctx, proximos) {
+  const { lang } = ctx; const en = lang === 'en';
+  const candidatos = proximos.filter((e) => !e.agotado).slice(0, 3);
+  if (!candidatos.length) return '';
+  const entradas = ctx.eventos.contacto_shows?.entradas;
+  return h`<section class="destacado" aria-label="${en ? 'Next show' : 'Próximo show'}" data-destacado>${candidatos.map((e, i) => {
+    const s = sello(e.fecha, lang); const sub = subDe(e, lang);
+    return h`<article class="destacado__show" data-fecha="${e.fecha}"${raw(i ? ' hidden' : '')}>
+      <a class="destacado__flyer" href="${evRuta(e.id, lang)}" tabindex="-1" aria-hidden="true">${foto(ctx, e.id, { flyer: true, sizes: '(min-width: 62rem) 420px, 88vw', eager: i === 0, alt: '' })}</a>
+      <div class="destacado__datos">
+        <p class="destacado__etiqueta" data-relativo-largo>${en ? 'Next show' : 'Próximo show'}</p>
+        <p class="destacado__fecha"><span class="destacado__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></span><time datetime="${e.fecha}">${fechaLarga(e.fecha, lang)}</time></p>
+        <h2 class="destacado__artista"><a href="${evRuta(e.id, lang)}">${e.artista}</a></h2>
+        ${cuando(sub, () => h`<p class="destacado__sub">${sub}</p>`)}
+        <p class="destacado__acciones"><a class="boton boton--grande" href="${evRuta(e.id, lang)}#reservar">${en ? 'Reserve a table' : 'Reservar mesa'}</a>
+          <a class="boton boton--sutil boton--grande boton--flecha" href="${evRuta(e.id, lang)}">${en ? 'About the show' : 'Ver el show'}${icono('flecha')}</a></p>
+        ${cuando(entradas && !e.entradas_url, () => h`<p class="destacado__nota">${en ? 'Tickets are sold on ' : 'Las entradas se venden en '}<a href="${entradas.url}" rel="noopener" data-ev="click_tickets">DigitalTike.com</a>.</p>`)}
+      </div>
+    </article>`;
+  })}</section>`;
+}
+
+// ---------------------------------------------------------------- la reserva
+// Sin plano de mesas desde el 3-dic-2026 (pedido de Juliana): cada show tiene su propia disponibilidad, así que la mesa la
+// asigna el restaurante; la zona es solo una preferencia.
+// la reserva en tres pasos: la noche (en la cartelera, de la lista de shows; en un show, ya está elegida), la zona que
+// se prefiere (opcional) y cuántos son. Sale por WhatsApp con todo escrito (supermachi.js).
+function reserva(ctx, { evento = null, shows = [] } = {}) {
+  const { lang, local } = ctx; const en = lang === 'en';
   const zonas = ctx.eventos.zonas;
   const personas = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+  const primero = shows.find((e) => !e.agotado);
   return h`<section class="reserva" id="reservar" aria-labelledby="reserva-t">
-    <div class="reserva__texto">
-      <h2 id="reserva-t" class="titulo-2">${lang === 'en' ? 'Pick your spot' : 'Elige dónde sentarte'}</h2>
-      <p>${lang === 'en' ? 'The room faces the stage: VIP up front, then Room 1 and Room 2, and the bar along the side. Tell us where you’d like to sit and we’ll confirm on WhatsApp.' : 'La sala mira al escenario: el VIP adelante, luego el Salón 1 y el Salón 2, y la barra a un lado. Dinos dónde quieres sentarte y te confirmamos por WhatsApp.'}</p>
-      <form class="reserva__form" data-reserva data-wa="${local.whatsapp}" data-lang="${lang}" ${evento ? h`data-evento="${evento.artista} · ${fechaLarga(evento.fecha, lang)}"` : ''}>
-        <fieldset class="reserva__zonas"><legend>${lang === 'en' ? 'Area' : 'Zona'}</legend>
-          ${zonas.map((z, i) => h`<label class="chip"><input type="radio" name="zona" value="${t(z, lang)}" data-zona="${z.id}" ${raw(i === 1 ? 'checked' : '')}><span>${t(z, lang)}</span></label>`)}
-        </fieldset>
-        <div class="reserva__fila">
-          <label class="campo"><span>${lang === 'en' ? 'Guests' : 'Personas'}</span>
-            <select name="personas">${personas.map((n) => h`<option ${raw(n === 2 ? 'selected' : '')}>${n === 20 ? '20+' : n}</option>`)}</select></label>
-          ${evento ? '' : h`<label class="campo"><span>${lang === 'en' ? 'Date' : 'Fecha'}</span><input type="date" name="fecha" data-hoy-min></label>`}
-        </div>
-        <label class="campo"><span>${lang === 'en' ? 'Name' : 'Nombre'}</span><input type="text" name="nombre" autocomplete="name" maxlength="60"></label>
-        <button class="boton boton--grande" type="submit" data-ev="click_whatsapp">${lang === 'en' ? 'Send on WhatsApp' : 'Enviar por WhatsApp'}</button>
-        <p class="reserva__nota">${lang === 'en' ? 'Prefer to call? Show reservations (RSVP): ' : '¿Prefieres llamar? Reservas para los shows (RSVP): '}${telefono(ctx, local.rsvp)}</p>
-      </form>
+    <div class="reserva__cabeza">
+      <h2 id="reserva-t" class="titulo-2">${evento ? (en ? h`Reserve for <span class="reserva__para">${evento.artista}</span>` : h`Reserva para <span class="reserva__para">${evento.artista}</span>`) : (en ? 'Reserve your table' : 'Reserva tu mesa')}</h2>
+      <p>${en ? 'Three quick steps and your request goes out on WhatsApp, already written. We reply to confirm your table.' : 'Tres pasos y tu solicitud sale por WhatsApp, ya escrita. Te respondemos para confirmar la mesa.'}</p>
     </div>
-    <div class="reserva__plano">${plano(ctx)}</div>
+    <form class="reserva__form" data-reserva data-wa="${local.whatsapp}" data-lang="${lang}" ${evento ? h`data-evento="${evento.artista} · ${fechaLarga(evento.fecha, lang)}"` : ''}>
+      ${evento ? h`<div class="paso reserva__noche-fija"><p class="paso__titulo">${en ? 'Your night' : 'Tu noche'}</p>
+          <p class="reserva__elegida"><span class="reserva__elegida-fecha">${selloCorto(evento, lang)}</span> ${evento.artista}</p></div>`
+        : shows.length ? h`<label class="campo paso"><span class="paso__titulo">${en ? 'Which night?' : '¿Qué noche?'}</span>
+          <select name="show" data-show>${shows.map((e) => h`<option value="${e.fecha}" data-texto="${e.artista} · ${fechaLarga(e.fecha, lang)}"${raw(e.agotado ? ' disabled' : (e === primero ? ' selected' : ''))}>${selloCorto(e, lang)} · ${e.artista}${e.agotado ? (en ? ' (sold out)' : ' (agotado)') : ''}</option>`)}
+            <option value="">${en ? 'Another night (no show)' : 'Otra noche (sin show)'}</option></select></label>
+          <label class="campo" data-otra-fecha hidden><span>${en ? 'Date' : 'Fecha'}</span><input type="date" name="fecha" data-hoy-min></label>`
+        : h`<label class="campo paso"><span class="paso__titulo">${en ? 'Which night?' : '¿Qué noche?'}</span><input type="date" name="fecha" data-hoy-min></label>`}
+      <fieldset class="reserva__zonas paso"><legend class="paso__titulo">${en ? 'Seating preference' : 'Preferencia de zona'} <span class="paso__opcional">${en ? '(optional)' : '(opcional)'}</span></legend>
+        <div class="reserva__chips"><label class="chip"><input type="radio" name="zona" value="" checked><span>${en ? 'No preference' : 'Sin preferencia'}</span></label>${zonas.map((z) => h`<label class="chip"><input type="radio" name="zona" value="${t(z, lang)}" data-zona="${z.id}"><span>${t(z, lang)}</span></label>`)}</div>
+        <p class="reserva__pista">${en ? 'Each show has its own availability, so the restaurant assigns your table and confirms it on WhatsApp.' : 'Cada show tiene su propia disponibilidad: la mesa la asigna el restaurante y te la confirma por WhatsApp.'}</p>
+      </fieldset>
+      <div class="reserva__fila paso"><p class="paso__titulo" id="datos-t">${en ? 'Your details' : 'Tus datos'}</p>
+        <label class="campo"><span>${en ? 'Guests' : 'Personas'}</span>
+          <select name="personas" aria-describedby="datos-t">${personas.map((n) => h`<option ${raw(n === 2 ? 'selected' : '')}>${n === 20 ? '20+' : n}</option>`)}</select></label>
+        <label class="campo"><span>${en ? 'Name' : 'Nombre'}</span><input type="text" name="nombre" autocomplete="name" maxlength="60" aria-describedby="datos-t"></label>
+      </div>
+      <div class="reserva__enviar">
+        <button class="boton boton--grande" type="submit" data-ev="click_whatsapp">${icono('charla')}${en ? 'Request my table on WhatsApp' : 'Pedir mi mesa por WhatsApp'}</button>
+        <p class="reserva__nota">${en ? 'Prefer to call? Show reservations (RSVP): ' : '¿Prefieres llamar? Reservas para los shows (RSVP): '}${telefono(ctx, local.rsvp)}</p>
+      </div>
+    </form>
   </section>`;
 }
 
@@ -284,69 +347,94 @@ export function paginas(ctx0) {
           <div class="shows__cabeza">
             <h2 class="titulo-2" id="shows-t">${en ? 'And almost every Friday and Saturday, a show' : 'Y casi cada viernes y sábado, show'}</h2>
             <p>${mesProx
-              ? (en ? `${Mes} is on the bill: ${nProx} dinner-show nights. And since December, ${pasados.length} shows have played the house.` : `${Mes} ya tiene cartelera: ${nProx} noches de cena con show. Y desde diciembre, ${pasados.length} shows han pasado por la casa.`)
+              ? (en ? `${Mes} is on the bill: ${nProx} dinner-show nights. Since December 2025, ${pasados.length} shows have played the house.` : `${Mes} ya tiene cartelera: ${nProx} noches de cena con show. Desde diciembre de 2025, ${pasados.length} shows han pasado por la casa.`)
               : (en ? `Comedy nights, concerts and cabaret: ${pasados.length} shows since December. The next lineup is announced here.` : `Noches de humor, conciertos y cabaret: ${pasados.length} shows desde diciembre. La próxima cartelera se anuncia aquí.`)}</p>
             <p class="shows__acciones"><a class="boton boton--flecha" href="${R.cartelera[lang]}">${en ? 'See the lineup' : 'Ver la cartelera'}${icono('flecha')}</a></p>
           </div>
-          ${proximos.length ? pared(ctx, proximos.slice(0, 6), { cls: 'pared--hero' }) : pared(ctx, recientes, { pasado: true, cls: 'pared--hero', sizes: '(min-width: 1100px) 240px, (min-width: 700px) 28vw, 46vw' })}
+          ${proximos.length ? pared(ctx, proximos.slice(0, 6), { cls: 'pared--hero', sizes: '(min-width: 62rem) 200px, (min-width: 700px) 30vw, 46vw' }) : pared(ctx, recientes, { pasado: true, cls: 'pared--hero', sizes: '(min-width: 1100px) 240px, (min-width: 700px) 28vw, 46vw' })}
         </section>`;
       const cuerpo = h`${escena(ctx)}${platos(ctx)}${cinta(ctx)}${shows}${mediodia(ctx)}${barra(ctx)}${visita(ctx)}${clubTeaser(ctx)}`;
       const pre = (corte, media) => h`<link rel="preload" as="image" type="image/avif" href="/media/supermachi/video/escena-${corte}.avif" media="${media}" fetchpriority="high">`;
       out.push({ ruta: R.inicio[lang], html: pagina(ctx, { ruta: R.inicio[lang], alterna: R.inicio[lang === 'es' ? 'en' : 'es'], titulo: '', descripcion: lang === 'en' ? 'Spanish and Cuban restaurant in Miami: whole Segovia-style suckling pig, meats off the grill, lobster tail, a Cuban lunch buffet and dinner shows almost every Friday and Saturday. 7931 NW 2nd St.' : 'Restaurante español y cubano en Miami: cochinillo segoviano entero, carnes a la brasa, cola de langosta, buffet cubano al mediodía y cena con show casi cada viernes y sábado. 7931 NW 2nd St.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-inicio', precargas: h`${pre('telefono', '(max-width: 47.99rem)')}${pre('escritorio', '(min-width: 48rem)')}` }) });
     }
 
-    // ---- cartelera
+    // ---- cartelera: el próximo show en grande, el mes de un vistazo, los carteles por semana, la reserva y el archivo
     {
-      const cuerpo = h`${cabezaPlato(ctx, { titulo: lang === 'en' ? 'Shows' : 'Cartelera', entrada: lang === 'en' ? 'Dinner with a show at El Mesón. Reserve your table on WhatsApp; when a show sells tickets, they’re on DigitalTike.' : 'Cena con show en el mesón. Reserva tu mesa por WhatsApp; cuando un show vende entradas, están en DigitalTike.', foto: 'escenario' })}
+      const en = lang === 'en';
+      const VISIBLES = 8; // del archivo se ven los últimos 8; el resto, al pedirlo (sigue en la página para quien lo busque)
+      const cuerpo = h`${cabezaPlato(ctx, { titulo: en ? 'Shows' : 'Cartelera', entrada: en ? 'Dinner with a show, almost every Friday and Saturday. Pick your night, tap the poster and reserve your table: we confirm on WhatsApp.' : 'Cena con show casi cada viernes y sábado. Elige tu noche, toca el cartel y reserva tu mesa: te confirmamos por WhatsApp.', foto: 'escenario' })}
+        ${destacado(ctx, proximos)}
         <section class="proximos" aria-labelledby="prox-t">
-          <h2 class="titulo-2" id="prox-t">${lang === 'en' ? 'Coming up' : 'Próximos shows'}</h2>
-          ${proximos.length ? pared(ctx, proximos, { eager: true }) : h`<div class="vacio">
-            <p class="vacio__titulo">${lang === 'en' ? 'The next lineup is about to be announced.' : 'La próxima cartelera está por anunciarse.'}</p>
-            <p>${lang === 'en' ? 'It goes up here and on Instagram first. Want a heads-up?' : 'Sale aquí y en Instagram primero. ¿Quieres que te avisemos?'}</p>
-            <p class="vacio__acciones"><a class="boton" href="${wa(ctx.local.whatsapp, L(MSG.cartelera))}" rel="noopener" data-ev="click_whatsapp">${lang === 'en' ? 'Let me know on WhatsApp' : 'Avísame por WhatsApp'}</a> <a class="boton boton--sutil" href="${ctx.local.redes.instagram}" rel="noopener" data-ev="click_social">@supermachi_miami</a></p>
+          <div class="proximos__cabeza">
+            <h2 class="titulo-2" id="prox-t">${en ? 'Coming up' : 'Próximos shows'}</h2>
+            ${cuando(proximos.length, () => h`<p>${en ? `${proximos.length} nights on the bill. Tap a night to jump to it.` : `${proximos.length} noches en cartelera. Toca una noche para ir a su cartel.`}</p>`)}
+          </div>
+          ${proximos.length ? agenda(ctx, proximos) : h`<div class="vacio">
+            <p class="vacio__titulo">${en ? 'The next lineup is about to be announced.' : 'La próxima cartelera está por anunciarse.'}</p>
+            <p>${en ? 'It goes up here and on Instagram first. Want a heads-up?' : 'Sale aquí y en Instagram primero. ¿Quieres que te avisemos?'}</p>
+            <p class="vacio__acciones"><a class="boton" href="${wa(ctx.local.whatsapp, L(MSG.cartelera))}" rel="noopener" data-ev="click_whatsapp">${en ? 'Let me know on WhatsApp' : 'Avísame por WhatsApp'}</a> <a class="boton boton--sutil" href="${ctx.local.redes.instagram}" rel="noopener" data-ev="click_social">@supermachi_miami</a></p>
           </div>`}
         </section>
-        ${reserva(ctx)}
+        ${reserva(ctx, { shows: proximos })}
         <section class="archivo" aria-labelledby="arch-t">
-          <h2 class="titulo-2" id="arch-t">${lang === 'en' ? 'Who has played the house' : 'Quién ha pasado por la casa'}</h2>
-          <p class="archivo__cuenta">${lang === 'en' ? `${pasados.length} shows since December 2025. Each one has its own page.` : `${pasados.length} shows desde diciembre de 2025. Cada uno tiene su página.`}</p>
-          ${pared(ctx, pasados, { pasado: true })}
+          <h2 class="titulo-2" id="arch-t">${en ? 'Who has played the house' : 'Quién ha pasado por la casa'}</h2>
+          <p class="archivo__cuenta">${en ? `${pasados.length} shows since December 2025. Each one has its own page.` : `${pasados.length} shows desde diciembre de 2025. Cada uno tiene su página.`}</p>
+          ${pared(ctx, pasados.slice(0, VISIBLES), { pasado: true })}
+          ${cuando(pasados.length > VISIBLES, () => h`<details class="archivo__mas"><summary class="boton boton--sutil">${en ? `See all ${pasados.length} shows` : `Ver los ${pasados.length} shows`}</summary>
+            ${pared(ctx, pasados.slice(VISIBLES), { pasado: true })}</details>`)}
         </section>`;
-      out.push({ ruta: R.cartelera[lang], html: pagina(ctx, { ruta: R.cartelera[lang], alterna: R.cartelera[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Shows' : 'Cartelera', descripcion: lang === 'en' ? 'Dinner shows at El Mesón de Súper Machi in Miami: the upcoming lineup, how to reserve your table, and everyone who has played the house.' : 'Cena con show en El Mesón de Súper Machi, Miami: la próxima cartelera, cómo reservar tu mesa y todos los que han pasado por la casa.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-cartelera' }) });
+      out.push({ ruta: R.cartelera[lang], html: pagina({ ...ctx, reservarAqui: proximos.length > 0 }, { ruta: R.cartelera[lang], alterna: R.cartelera[lang === 'es' ? 'en' : 'es'], titulo: en ? 'Shows' : 'Cartelera', descripcion: en ? 'Dinner shows at El Mesón de Súper Machi in Miami: the upcoming lineup, how to reserve your table, and everyone who has played the house.' : 'Cena con show en El Mesón de Súper Machi, Miami: la próxima cartelera, cómo reservar tu mesa y todos los que han pasado por la casa.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-cartelera' }) });
     }
 
     // ---- una página por show
     for (const e of todos) {
+      const en = lang === 'en';
       const pasado = e.fecha < hoyIso;
-      const s = sello(e.fecha, lang);
+      const s = sello(e.fecha, lang); const sub = subDe(e, lang);
+      const idx = todos.indexOf(e); const antes = todos[idx - 1]; const despues = todos[idx + 1];
       const siguientes = proximos.filter((x) => x.id !== e.id).slice(0, 4);
+      const conMesa = proximos.find((x) => x.id !== e.id && !x.agotado && x.fecha > e.fecha) || proximos.find((x) => x.id !== e.id && !x.agotado);
       const mismos = pasados.filter((x) => x.id !== e.id && x.artista === e.artista).slice(0, 4);
-      const cuerpo = h`<article class="evento${pasado ? ' evento--pasado' : ''}" data-fecha="${e.fecha}">
+      const entradas = ctx.eventos.contacto_shows?.entradas;
+      const vecino = (x, cual) => h`<a class="vecinos__${cual}${x.fecha < hoyIso ? ' vecinos--pasado' : ''}" href="${evRuta(x.id, lang)}" rel="${cual === 'antes' ? 'prev' : 'next'}">
+          <span class="vecinos__rotulo">${cual === 'antes' ? h`${icono('atras')}${en ? 'Previous show' : 'Show anterior'}` : h`${en ? 'Next show' : 'Siguiente show'}${icono('flecha')}`}</span>
+          <span class="vecinos__show"><span class="vecinos__fecha">${selloCorto(x, lang)}</span> ${x.artista}</span></a>`;
+      const cuerpo = h`<p class="volver"><a href="${R.cartelera[lang]}">${icono('atras')}${en ? 'All shows' : 'Toda la cartelera'}</a></p>
+        <article class="evento${pasado ? ' evento--pasado' : ''}${e.agotado ? ' evento--agotado' : ''}" data-fecha="${e.fecha}">
           <img class="evento__aura" src="/media/supermachi/flyers/${e.id}-${ctx.media.flyers[e.id].anchos[0]}.webp" alt="" aria-hidden="true" decoding="async">
           <div class="evento__flyer">${foto(ctx, e.id, { flyer: true, sizes: '(min-width: 900px) 520px, 92vw', eager: true, alt: `${e.artista} · ${fechaLarga(e.fecha, lang)}` })}</div>
           <div class="evento__datos">
-            <p class="evento__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></p>
+            <div class="evento__arriba">
+              <p class="evento__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></p>
+              <p class="evento__marcas">${e.agotado && !pasado ? h`<span class="marca marca--agotado">${en ? 'Sold out' : 'Agotado'}</span>` : ''}${pasado ? '' : pronto()}<span class="marca marca--tipo">${en ? 'Dinner & show' : 'Cena con show'}</span></p>
+            </div>
             <h1 class="titulo-1 evento__titulo">${e.artista}</h1>
-            ${cuando(e.subtitulo, () => h`<p class="evento__sub">${lang === 'en' && e.subtitulo_en ? e.subtitulo_en : e.subtitulo}</p>`)}
-            <p class="evento__fecha"><time datetime="${e.fecha}">${fechaLarga(e.fecha, lang, true)}</time>${cuando(e.horas, () => ' · ' + e.horas.map((x) => hora(x, lang)).join(lang === 'en' ? ' and ' : ' y '))}</p>
-            <p class="evento__lugar">El Mesón de Súper Machi · 7931 NW 2nd St, Miami</p>
-            ${pasado ? h`<div class="evento__estado"><p><strong>${lang === 'en' ? 'This show already happened.' : 'Este show ya pasó.'}</strong> ${lang === 'en' ? 'The next lineup is announced on the shows page and on Instagram.' : 'La próxima cartelera se anuncia en la cartelera y en Instagram.'}</p>
-                <p><a class="boton" href="${R.cartelera[lang]}">${lang === 'en' ? 'See the lineup' : 'Ver la cartelera'}</a></p></div>`
-              : e.agotado ? h`<div class="evento__estado evento__estado--agotado"><p><strong>${lang === 'en' ? 'Sold out.' : 'Agotado.'}</strong> ${lang === 'en' ? 'There are no seats left for this show. Take a look at the rest of the month’s lineup.' : 'Ya no quedan puestos para este show. Mira el resto de la cartelera del mes.'}</p>
-                <p><a class="boton" href="${R.cartelera[lang]}">${lang === 'en' ? 'See the lineup' : 'Ver la cartelera'}</a></p></div>`
+            ${cuando(sub, () => h`<p class="evento__sub">${sub}</p>`)}
+            <dl class="evento__info">
+              <div><dt>${en ? 'When' : 'Cuándo'}</dt><dd><time datetime="${e.fecha}">${fechaLarga(e.fecha, lang, true)}</time>${cuando(e.horas, () => ' · ' + e.horas.map((x) => hora(x, lang)).join(en ? ' and ' : ' y '))}</dd></div>
+              <div><dt>${en ? 'Where' : 'Dónde'}</dt><dd>El Mesón de Súper Machi · <a href="${ctx.local.mapa}" rel="noopener" data-ev="click_directions">7931 NW 2nd St, Miami</a></dd></div>
+              ${cuando(!pasado && !e.agotado, () => h`<div><dt>${en ? 'Tables' : 'Mesas'}</dt><dd>${en ? 'Reserve below or call RSVP ' : 'Resérvala aquí abajo o llama al RSVP '}${telefono(ctx, ctx.local.rsvp)}</dd></div>`)}
+              ${cuando(!pasado && !e.agotado && (e.entradas_url || entradas), () => h`<div><dt>${en ? 'Tickets' : 'Entradas'}</dt><dd><a href="${e.entradas_url || entradas.url}" rel="noopener" data-ev="click_tickets">${e.entradas_url ? (en ? 'Buy on DigitalTike' : 'Cómpralas en DigitalTike') : 'DigitalTike.com'}</a></dd></div>`)}
+            </dl>
+            ${pasado ? h`<div class="evento__estado"><p><strong>${en ? 'This show already happened.' : 'Este show ya pasó.'}</strong> ${en ? 'The next lineup is announced on the shows page and on Instagram.' : 'La próxima cartelera se anuncia en la cartelera y en Instagram.'}</p>
+                <p><a class="boton" href="${R.cartelera[lang]}">${en ? 'See the lineup' : 'Ver la cartelera'}</a></p></div>`
+              : e.agotado ? h`<div class="evento__estado evento__estado--agotado"><p><strong>${en ? 'Sold out.' : 'Agotado.'}</strong> ${en ? 'There are no seats left for this show.' : 'Ya no quedan puestos para este show.'}${conMesa ? (en ? ' The next night with tables:' : ' La siguiente noche con mesas:') : ''}</p>
+                ${conMesa ? h`<a class="otra-noche" href="${evRuta(conMesa.id, lang)}#reservar"><span class="otra-noche__fecha">${selloCorto(conMesa, lang)}</span><span class="otra-noche__artista">${conMesa.artista}</span><span class="otra-noche__accion">${en ? 'Reserve' : 'Reservar'}${icono('flecha')}</span></a>` : ''}
+                <p><a class="boton boton--sutil" href="${R.cartelera[lang]}">${en ? 'See the whole lineup' : 'Ver toda la cartelera'}</a></p></div>`
               : h`<p class="evento__acciones">
-                ${cuando(e.entradas_url, () => h`<a class="boton boton--grande" href="${e.entradas_url}" rel="noopener" data-ev="click_tickets">${lang === 'en' ? 'Buy tickets' : 'Comprar entradas'}</a>`)}
-                <a class="boton ${e.entradas_url ? 'boton--sutil ' : ''}boton--grande" href="#reservar">${lang === 'en' ? 'Reserve a table' : 'Reservar mesa'}</a>
-                <a class="boton boton--sutil" href="/eventos/${e.id}.ics" download>${lang === 'en' ? 'Add to calendar' : 'Añadir al calendario'}</a>
-                <button class="boton boton--sutil" type="button" data-compartir>${ui.compartir}</button></p>`}
+                ${cuando(e.entradas_url, () => h`<a class="boton boton--grande" href="${e.entradas_url}" rel="noopener" data-ev="click_tickets">${en ? 'Buy tickets' : 'Comprar entradas'}</a>`)}
+                <a class="boton ${e.entradas_url ? 'boton--sutil ' : ''}boton--grande" href="#reservar">${en ? 'Reserve a table' : 'Reservar mesa'}</a>
+                <a class="boton boton--sutil" href="/eventos/${e.id}.ics" download>${icono('calendario')}${en ? 'Add to calendar' : 'Añadir al calendario'}</a>
+                <button class="boton boton--sutil" type="button" data-compartir>${icono('compartir')}${ui.compartir}</button></p>`}
           </div>
         </article>
         ${cuando(!pasado && !e.agotado, () => reserva(ctx, { evento: e }))}
-        ${cuando(siguientes.length, () => h`<section class="mas" aria-labelledby="mas-t"><h2 class="titulo-2" id="mas-t">${lang === 'en' ? 'Also coming up' : 'También viene'}</h2>${pared(ctx, siguientes, {})}</section>`)}
-        ${cuando(mismos.length, () => h`<section class="mas" aria-labelledby="mismo-t"><h2 class="titulo-2" id="mismo-t">${lang === 'en' ? `${e.artista} at the house before` : `${e.artista} en la casa, antes`}</h2>${pared(ctx, mismos, { pasado: true })}</section>`)}
-        ${cuando(!siguientes.length && !mismos.length, () => h`<section class="mas" aria-labelledby="otros-t"><h2 class="titulo-2" id="otros-t">${lang === 'en' ? 'Other recent shows' : 'Otros shows recientes'}</h2>${pared(ctx, pasados.filter((x) => x.id !== e.id).slice(0, 4), { pasado: true })}</section>`)}`;
+        ${cuando(antes || despues, () => h`<nav class="vecinos" aria-label="${en ? 'Other nights' : 'Otras noches'}">${antes ? vecino(antes, 'antes') : h`<span></span>`}${despues ? vecino(despues, 'despues') : ''}</nav>`)}
+        ${cuando(siguientes.length, () => h`<section class="mas" aria-labelledby="mas-t"><h2 class="titulo-2" id="mas-t">${en ? 'Also coming up' : 'También viene'}</h2>${pared(ctx, siguientes, {})}</section>`)}
+        ${cuando(mismos.length, () => h`<section class="mas" aria-labelledby="mismo-t"><h2 class="titulo-2" id="mismo-t">${en ? `${e.artista} at the house before` : `${e.artista} en la casa, antes`}</h2>${pared(ctx, mismos, { pasado: true })}</section>`)}
+        ${cuando(!siguientes.length && !mismos.length, () => h`<section class="mas" aria-labelledby="otros-t"><h2 class="titulo-2" id="otros-t">${en ? 'Other recent shows' : 'Otros shows recientes'}</h2>${pared(ctx, pasados.filter((x) => x.id !== e.id).slice(0, 4), { pasado: true })}</section>`)}`;
       const r = evRuta(e.id, lang);
-      out.push({ ruta: r, html: pagina(ctx, { ruta: r, alterna: evRuta(e.id, lang === 'es' ? 'en' : 'es'), titulo: `${e.artista} · ${fechaLarga(e.fecha, lang)}`, descripcion: lang === 'en' ? `${e.artista} live at El Mesón de Súper Machi, Miami, ${fechaLarga(e.fecha, 'en', true)}. Dinner with a show.` : `${e.artista} en vivo en El Mesón de Súper Machi, Miami, el ${fechaLarga(e.fecha, 'es', true)}. Cena con show.`, cuerpo, jsonld: [ctx.jsonldEvento(e, lang)], og: `${ctx.sitio.dominio}/media/supermachi/flyers/${e.id}-${ctx.media.flyers[e.id].anchos.at(-1)}.webp`, cls: 'p-evento' }) });
+      out.push({ ruta: r, html: pagina({ ...ctx, reservarAqui: !pasado && !e.agotado }, { ruta: r, alterna: evRuta(e.id, lang === 'es' ? 'en' : 'es'), titulo: `${e.artista} · ${fechaLarga(e.fecha, lang)}`, descripcion: lang === 'en' ? `${e.artista} live at El Mesón de Súper Machi, Miami, ${fechaLarga(e.fecha, 'en', true)}. Dinner with a show.` : `${e.artista} en vivo en El Mesón de Súper Machi, Miami, el ${fechaLarga(e.fecha, 'es', true)}. Cena con show.`, cuerpo, jsonld: [ctx.jsonldEvento(e, lang)], og: `${ctx.sitio.dominio}/media/supermachi/flyers/${e.id}-${ctx.media.flyers[e.id].anchos.at(-1)}.webp`, cls: 'p-evento' }) });
     }
 
     // ---- menú

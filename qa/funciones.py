@@ -120,27 +120,55 @@ with sync_playwright() as p:
     lds = [json.loads(x) for x in pg.locator('script[type="application/ld+json"]').all_inner_texts()]
     comprobar(any(l.get('@type') == 'Menu' for l in lds), 'JSON-LD Menu')
 
-    print('Súper Machi · reserva desde el plano')
+    print('Súper Machi · la cartelera y la reserva (sin plano de mesas)')
     pg.goto(SM + '/eventos/', wait_until='networkidle')
     comprobar(pg.locator('.proximos .cartel').count() == len(vigentes) and (pg.locator('.vacio').count() == 0) == bool(vigentes), f'la cartelera tiene los {len(vigentes)} shows que siguen')
+    if vigentes:
+        comprobar(pg.locator('.tira__noche:visible').count() == len(vigentes), 'la tira muestra cada noche que sigue')
+        comprobar(pg.locator('.destacado__show:visible').count() == 1, 'un solo show destacado a la vista')
+        dest = pg.locator('.destacado__show:visible').get_attribute('data-fecha')
+        con_mesa = sorted(x['fecha'] for x in _ev['proximos'] if x['fecha'] >= hoy.strftime('%Y-%m-%d') and not x.get('agotado'))
+        comprobar(bool(con_mesa) and dest == con_mesa[0], f'el destacado es el próximo show con mesa ({dest})')
+        agotados = [x['id'] for x in _ev['proximos'] if x.get('agotado') and x['fecha'] >= hoy.strftime('%Y-%m-%d')]
+        comprobar(all(pg.locator(f'#show-{i}.cartel--agotado .marca--agotado').count() == 1 for i in agotados), 'los shows agotados llevan su sello en el cartel')
+        comprobar(pg.locator('select[data-show] option[disabled]').count() == len(agotados), 'en la reserva, los agotados no se pueden elegir')
+        pg.locator('.tira__noche').first.click(); pg.wait_for_timeout(400)
+        comprobar(pg.evaluate('location.hash').startswith('#show-'), 'tocar una noche de la tira lleva a su cartel')
     pg.evaluate("window.scrollTo(0, document.querySelector('.archivo .pared').getBoundingClientRect().top + scrollY + 200)"); pg.wait_for_timeout(2600)
     comprobar(pg.locator('.archivo .cartel--luz').count() >= 1, 'la luz del escenario enciende el cartel apagado que cruza el centro de la pantalla')
+    comprobar(pg.locator('.plano, .plano__zona').count() == 0, 'la reserva no tiene plano de mesas (cada show tiene su disponibilidad)')
+    comprobar(pg.locator('input[name="zona"][value=""]').is_checked(), 'la zona arranca en «Sin preferencia»')
+    comprobar(pg.locator('.acciones__principal').get_attribute('href') == '#reservar', 'en la cartelera, Reservar del teléfono lleva al formulario')
     pg.evaluate('window.scrollTo(0, 0)')
-    pg.locator('.plano__zona[data-zona="salon-2"] .plano__nombre').click()
-    comprobar(pg.locator('input[data-zona="salon-2"]').is_checked(), 'tocar el Salón 2 en el plano lo elige')
-    comprobar('activa' in (pg.locator('.plano__zona[data-zona="salon-2"]').get_attribute('class') or ''), 'el plano marca la zona elegida')
-    pg.select_option('select[name="personas"]', '4')
-    pg.fill('input[name="fecha"]', '2026-12-31'); pg.fill('input[name="nombre"]', 'Prueba QA')
+    if vigentes:
+        opcion = pg.evaluate("(() => { const o = [...document.querySelectorAll('select[data-show] option')].find((x) => x.value && !x.disabled); return [o.value, o.dataset.texto]; })()")
+        pg.select_option('select[data-show]', opcion[0])
+        comprobar(pg.locator('[data-otra-fecha]').is_hidden(), 'con un show elegido no se pide fecha')
+        pg.select_option('select[data-show]', '')
+        comprobar(pg.locator('input[name="fecha"]').is_visible(), '«Otra noche» pide la fecha')
+        pg.select_option('select[data-show]', opcion[0])
+    else:
+        opcion = ['', '']; pg.fill('input[name="fecha"]', '2026-12-31')
+    pg.locator('.reserva__chips label:has(input[data-zona="salon-2"])').click()
+    pg.select_option('select[name="personas"]', '4'); pg.fill('input[name="nombre"]', 'Prueba QA')
     with pg.expect_navigation(url=re.compile(r'https://wa\.me/.*')):
         pg.click('.reserva__form button[type="submit"]')
     texto = urllib.request.unquote(pg.url)
-    comprobar('Zona: Salón 2' in texto and 'Personas: 4' in texto and 'Nombre: Prueba QA' in texto and '31 de diciembre' in texto, f'mensaje de WhatsApp: {texto[-160:]}')
+    comprobar('Zona preferida: Salón 2' in texto and 'Personas: 4' in texto and 'Nombre: Prueba QA' in texto and (f'Show: {opcion[1]}' in texto if opcion[1] else '31 de diciembre' in texto), f'mensaje de WhatsApp: {texto[-200:]}')
 
     print('Súper Machi · un show de noviembre')
     pg.goto(SM + '/eventos/2026-11-07-manuel-alveraiz/', wait_until='networkidle')
     if prox_slug:
         pg.goto(SM + f'/eventos/{prox_slug}/', wait_until='networkidle')
         comprobar(pg.locator('.evento--pasado').count() == 0 and pg.locator('#reservar').count() == 1 and pg.locator(f'a[href="/eventos/{prox_slug}.ics"]').count() == 1, f'un show próximo ({prox_slug}) ofrece reservar y añadir al calendario')
+        comprobar(pg.locator('.acciones__principal').get_attribute('href') == '#reservar', 'en un show próximo, Reservar del teléfono lleva al formulario del show')
+        comprobar(pg.locator('.vecinos a').count() >= 1 and pg.locator('.volver a').count() == 1, 'un show enlaza al anterior/siguiente y a la cartelera')
+        agotado = next((x['id'] for x in _ev['proximos'] if x.get('agotado') and x['fecha'] >= hoy.strftime('%Y-%m-%d')), None)
+        if agotado:
+            pg.goto(SM + f'/eventos/{agotado}/', wait_until='networkidle')
+            comprobar(pg.locator('#reservar').count() == 0 and pg.locator('.evento__estado--agotado').is_visible() and pg.locator('.otra-noche').count() <= 1, f'un show agotado ({agotado}) no ofrece reservar y propone otra noche')
+            lds = [json.loads(x) for x in pg.locator('script[type="application/ld+json"]').all_inner_texts()]
+            comprobar(any(l.get('@type') == 'Event' and l.get('offers', {}).get('availability', '').endswith('SoldOut') for l in lds), 'JSON-LD del agotado: SoldOut')
         ics = ctx.request.get(SM + f'/eventos/{prox_slug}.ics')
         comprobar(ics.status == 200 and f'DTSTART;VALUE=DATE:{prox_slug[:10].replace("-", "")}' in ics.text() and 'text/calendar' in ics.headers.get('content-type', ''), 'el .ics del show')
         pg.goto(SM + '/eventos/2026-11-07-manuel-alveraiz/', wait_until='networkidle')

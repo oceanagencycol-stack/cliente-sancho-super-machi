@@ -3,8 +3,8 @@
 Repo de Ocean Industries para rehacer desde cero las webs de **Sancho Restaurant Miami** y **El Mesón de Súper Machi**
 (propuesta OI-PR-2026-SM). Primero se archivó todo lo que tenían publicado; sobre eso se construyeron las dos webs nuevas.
 
-- **Súper Machi** = la casa de los eventos: cartelera con una página por show, reserva por WhatsApp desde el plano de la
-  sala (VIP, Salón 1, Salón 2, barra), menú completo en HTML con buscador y «Mi comanda», grupos (cochinillo, tablas),
+- **Súper Machi** = la casa de los eventos: cartelera con una página por show, reserva por WhatsApp en tres pasos (la
+  noche, la zona que se prefiere y cuántos son; sin plano de mesas: la mesa la asigna el restaurante), menú completo en HTML con buscador y «Mi comanda», grupos (cochinillo, tablas),
   buffet de almuerzo, club y visita.
 - **Sancho** = cocina española de calidad al mejor precio: el sol de la semana (la promo de hoy con la hora de Miami),
   la semana completa, almuerzo y menú ejecutivo, pedidos en línea y a domicilio, club y visita.
@@ -54,7 +54,8 @@ python3 tools/extraer.py --sin-medios    # volver a archivar las webs viejas
 ## Cómo se actualiza
 
 - **Un show nuevo:** se agrega a `proximos` en `content/supermachi/eventos.json` (id `AAAA-MM-DD-artista`, fecha, artista,
-  flyer en `media/supermachi/originales/`, y si las hay: `horas`, `entradas_url` de DigitalTike, `precio_desde`), se corre
+  flyer en `media/supermachi/originales/`, `subtitulo`/`subtitulo_en` si el flyer dice qué noche es, `agotado: true` si el
+  flyer dice SOLD OUT, y si las hay: `horas`, `entradas_url` de DigitalTike, `precio_desde`), se corre
   `node web/tools/imagenes.mjs supermachi` para el flyer y se hace push. El día después del show pasa solo al archivo
   (la web lo revisa con la hora de Miami aunque no se vuelva a publicar).
 - **Un precio o una promo:** en `content/`, y su fuente en `data/fuentes.json`.

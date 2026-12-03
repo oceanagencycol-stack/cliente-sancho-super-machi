@@ -25,6 +25,11 @@ const ICONOS = {
   play: '<path d="M8.5 6.2v11.6L18 12z" fill="currentColor"/>',
   llama: '<path d="M12 2.8c.6 3.3 5.4 5.4 5.4 10.3a5.4 5.4 0 0 1-10.8 0c0-2.6 1.5-4.4 2.6-5.6.2 1.7 1 2.8 2.1 3.2-.2-3 .2-5.7.7-7.9z"/>',
   estrella: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4L18.4 5.6"/>',
+  charla: '<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/>',
+  calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  compartir: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6.5h14V13"/>',
+  atras: '<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 };
 export const icono = (nombre, cls = 'icono') => raw(`<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`);
 

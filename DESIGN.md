@@ -27,12 +27,29 @@ se mueve:
 
 **Idea rectora.** *Fuego en la cocina, show en la sala.* Primero la comida que sale de su cocina (cochinillo segoviano,
 carnes a la brasa, cola de langosta, pulpo); después, la noche de show casi cada viernes y sábado. Sale de lo que ya es
-Súper Machi: ladrillo, brasa, flyers con la fecha en una caja grande y el plano de la sala.
+Súper Machi: ladrillo, brasa, flyers con la fecha en una caja grande.
 
 **Firma: la escena de la cocina.** La portada es un video de su cocina a toda la pantalla (carnes a la brasa → cola de
 langosta → cochinillo → pulpo) y un letrero abajo dice qué plato se ve, con el nombre del menú (`data-tramos`, sincronizado
-con el video). Los shows siguen con la **pared de carteles** (los flyers en aparejo de ladrillo; los pasados, apagados con
-«Ya pasó») y su luz de escenario, ya como segunda escena de la portada y en la cartelera.
+con el video). Los shows siguen con la **pared de carteles** y su luz de escenario, ya como segunda escena de la portada y
+en la cartelera.
+
+**La cartelera (3-dic-2026: «más intuitiva y fácil de manejar»).** Se lee en el orden del calendario:
+- **El próximo show en grande** (el primero con mesa): el flyer pegado en la pared de ladrillo, «Próximo show», «Mañana»
+  o «Esta noche» (brasa), y «Reservar mesa» a la mano. Se escriben los tres primeros y `supermachi.js` deja ver el que no
+  haya pasado.
+- **La tira de noches:** el mes de un vistazo (día, número, artista, «Agotado»); tocar una noche lleva a su cartel.
+- **Los carteles por mes y por semana** («Viernes 4 y sábado 5 de diciembre»). Cada cartel próximo es el flyer limpio
+  (nada encima de lo que ya dice) y debajo una **placa**: el sello rojo con la fecha, el artista y qué noche es. Arriba a la
+  derecha, un sello de goma: «Agotado» (rojo) o «Mañana» / «Esta noche» (crema / brasa). Los próximos van en filas que se
+  leen en orden; en pantalla grande las semanas van lado a lado. **El aparejo de ladrillo** (columnas alternas que bajan
+  medio cartel) queda para la pared del archivo, apagada con «Ya pasó»: los últimos 8 a la vista y el resto al pedirlo.
+- **La reserva en tres pasos numerados:** la noche (de la lista de shows; los agotados no se eligen; «Otra noche» pide la
+  fecha), la zona como preferencia opcional y cuántos son. **Sin plano de mesas** (pedido de Juliana, 3-dic-2026): cada
+  show tiene su propia disponibilidad, así que la mesa la asigna el restaurante y la confirma por WhatsApp.
+- **La página de un show:** «Toda la cartelera» arriba, el flyer y al lado sello, marcas, título, y una ficha (cuándo,
+  dónde, mesas, entradas); el agotado propone la siguiente noche con mesa; abajo el show anterior y el siguiente. En el
+  teléfono, «Reservar» de la barra lleva al formulario de la página cuando lo hay.
 
 **Paleta** (noche de ladrillo; nunca negro plano):
 

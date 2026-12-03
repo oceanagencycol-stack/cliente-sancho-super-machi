@@ -1,10 +1,36 @@
-// Súper Machi: la reserva por WhatsApp desde el plano de la sala, y los shows que ya pasaron aunque la web no se haya
+// Súper Machi: la reserva por WhatsApp (sin plano de mesas: la mesa la asigna el restaurante), y los shows que ya pasaron aunque la web no se haya
 // vuelto a publicar (la fecha se revisa con la hora de Miami).
 (() => {
   const hoy = ahoraMiami().iso;
 
+  const manana = ((d) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + 1)).toISOString().slice(0, 10); })(hoy);
+  const en = LANG === 'en';
+
   // carteles y páginas de shows que pasaron después del último build
   for (const c of $$('.cartel[data-fecha]')) if (c.dataset.fecha < hoy) c.classList.add('cartel--pasado');
+  for (const c of $$('.tira__noche[data-fecha]')) if (c.dataset.fecha < hoy) c.classList.add('tira__noche--pasada');
+
+  // «esta noche» y «mañana» en los carteles, la tira y la página del show (con la hora de Miami)
+  for (const m of $$('[data-relativo]')) {
+    const f = m.closest('[data-fecha]')?.dataset.fecha;
+    const txt = f === hoy ? (en ? 'Tonight' : 'Esta noche') : f === manana ? (en ? 'Tomorrow' : 'Mañana') : '';
+    if (!txt) continue;
+    m.textContent = txt; m.hidden = false; m.classList.toggle('es-hoy', f === hoy);
+  }
+
+  // el destacado de la cartelera: el primer show con mesa que no haya pasado
+  const dest = $('[data-destacado]');
+  if (dest) {
+    const shows = $$('.destacado__show', dest);
+    const vivo = shows.find((x) => x.dataset.fecha >= hoy);
+    for (const x of shows) x.hidden = x !== vivo;
+    if (!vivo) dest.hidden = true;
+    else {
+      const f = vivo.dataset.fecha; const et = $('[data-relativo-largo]', vivo);
+      if (et && f === hoy) { et.textContent = en ? 'Tonight' : 'Esta noche'; et.classList.add('es-hoy'); }
+      else if (et && f === manana) et.textContent = en ? 'Tomorrow' : 'Mañana';
+    }
+  }
   const ev = $('.evento[data-fecha]');
   if (ev && ev.dataset.fecha < hoy && !ev.classList.contains('evento--pasado')) {
     ev.classList.add('evento--pasado');
@@ -15,6 +41,9 @@
       : '<p><strong>Este show ya pasó.</strong> Mira en la cartelera lo que viene.</p><p><a class="boton" href="/eventos/">Ver la cartelera</a></p>';
     $('.evento__datos')?.append(p);
   }
+  // la barra del teléfono reserva en la página si el formulario está; si no (el show pasó), por WhatsApp
+  const principal = $('.acciones__principal[data-wa]');
+  if (principal && (!$('#reservar') || $('#reservar').hidden)) { principal.href = principal.dataset.wa; principal.rel = 'noopener'; }
 
   // la escena de la portada: el letrero dice qué plato está en pantalla (los tramos los escribe web/tools/videos.py)
   const letrero = $('.escena__plato[data-tramos]');
@@ -61,33 +90,30 @@
     addEventListener('pageshow', (e) => { if (!e.persisted) return; setTimeout(() => { for (const img of $$('.cartel__enlace img, .evento__flyer img')) img.style.viewTransitionName = ''; }, 900); });
   }
 
-  // reserva: zona en el plano + personas + fecha → mensaje de WhatsApp
+  // reserva: la noche + la zona que se prefiere + personas → mensaje de WhatsApp
   const form = $('[data-reserva]');
   if (!form) return;
   const fecha = $('[data-hoy-min]', form);
   if (fecha) fecha.min = hoy;
-  const radios = $$('input[name="zona"]', form);
-  const plano = $('.plano');
-  const marcar = () => {
-    const z = radios.find((r) => r.checked)?.dataset.zona;
-    for (const g of $$('.plano__zona', plano)) g.classList.toggle('activa', g.dataset.zona === z);
-  };
-  radios.forEach((r) => r.addEventListener('change', marcar));
-  plano?.addEventListener('click', (e) => {
-    const g = e.target.closest('.plano__zona'); if (!g) return;
-    const r = radios.find((x) => x.dataset.zona === g.dataset.zona);
-    if (r) { r.checked = true; r.dispatchEvent(new Event('change')); r.focus({ preventScroll: true }); }
-  });
-  marcar();
+  // la noche: de la lista de shows (los que ya pasaron salen de la lista) u «otra noche» con su fecha
+  const show = $('[data-show]', form); const otra = $('[data-otra-fecha]', form);
+  if (show) {
+    for (const o of $$('option', show)) if (o.value && o.value < hoy) o.remove();
+    if (show.selectedOptions[0]?.disabled || !show.value) { const libre = $$('option', show).find((o) => o.value && !o.disabled); if (libre) show.value = libre.value; }
+    const ver = () => { const esOtra = !show.value; if (otra) otra.hidden = !esOtra; if (esOtra && fecha) fecha.focus(); };
+    show.addEventListener('change', ver); if (otra) otra.hidden = !!show.value;
+  }
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(form);
     const en = LANG === 'en';
     const fechaTxt = (v) => { if (!v) return ''; const [y, m, dd] = v.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(en ? 'en-US' : 'es-US', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); };
     const lineas = [en ? 'Hi! I’d like to reserve at Super Machi.' : 'Hola, quiero reservar en Súper Machi.'];
-    if (form.dataset.evento) lineas.push(`${en ? 'Show' : 'Show'}: ${form.dataset.evento}`);
-    if (d.get('fecha')) lineas.push(`${en ? 'Date' : 'Fecha'}: ${fechaTxt(d.get('fecha'))}`);
-    lineas.push(`${en ? 'Area' : 'Zona'}: ${d.get('zona') || '-'}`, `${en ? 'Guests' : 'Personas'}: ${d.get('personas')}`);
+    const elegido = show && show.value ? show.selectedOptions[0]?.dataset.texto : '';
+    if (form.dataset.evento || elegido) lineas.push(`Show: ${form.dataset.evento || elegido}`);
+    else if (d.get('fecha')) lineas.push(`${en ? 'Date' : 'Fecha'}: ${fechaTxt(d.get('fecha'))}`);
+    if (d.get('zona')) lineas.push(`${en ? 'Preferred area' : 'Zona preferida'}: ${d.get('zona')}`);
+    lineas.push(`${en ? 'Guests' : 'Personas'}: ${d.get('personas')}`);
     if (d.get('nombre')) lineas.push(`${en ? 'Name' : 'Nombre'}: ${String(d.get('nombre')).slice(0, 60)}`);
     location.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lineas.join('\n'))}`;
   });
