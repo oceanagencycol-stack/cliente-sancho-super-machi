@@ -49,6 +49,9 @@
 .cartel--pasado.cartel--luz .cartel__foto img{filter:grayscale(.12) brightness(.94)}
 .cartel--luz .cartel__ya{border-color:var(--brasa);color:var(--brasa)}
 .cartel__ya{transition:color .6s,border-color .6s}
+.cartel__agotado,.cartel--luz .cartel__agotado,.cartel__enlace:hover .cartel__agotado{left:.45rem;right:auto;top:auto;bottom:3.2rem;transform:rotate(-4deg);border-color:var(--crema);color:var(--crema);background:var(--rojo)}
+.cartel--pasado .cartel__agotado{display:none}
+.evento__estado--agotado{border-color:var(--rojo)}
 .pared__luz{position:absolute;left:0;top:0;z-index:3;width:30rem;height:30rem;margin:-15rem 0 0 -15rem;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .45s;
   background:radial-gradient(closest-side,rgba(255,200,130,.30),rgba(247,146,43,.12) 50%,rgba(247,146,43,0));mix-blend-mode:screen}
 .pared.con-luz .pared__luz{opacity:1}

@@ -1,5 +1,5 @@
 {
- "nota": "Archivo de shows confirmados por la web vieja (tienda WooCommerce) y por los flyers de su biblioteca de medios, vistos el 2026-11-02. Los próximos (noviembre de 2026) salen de los flyers que mandó Juan el 2026-11-03: fecha, artista y lo que dice el flyer. Hora, precio y enlace de entradas no vienen en los flyers: los da el restaurante y se agregan en «horas», «precio_desde» y «entradas_url».",
+ "nota": "Archivo de shows confirmados por la web vieja (tienda WooCommerce) y por los flyers de su biblioteca de medios, vistos el 2026-11-02. Los próximos (noviembre de 2026) salen de los flyers que mandó Juan el 2026-11-03: fecha, artista y lo que dice el flyer. Hora, precio y enlace de entradas no vienen en los flyers: los da el restaurante y se agregan en «horas», «precio_desde» y «entradas_url». Los de diciembre de 2026 salen de los flyers que mandó Sol (reservas) el 2026-12-03; «agotado»: true marca un show sin cupo (el flyer dice SOLD OUT).",
  "contacto_shows": {
   "rsvp": "+17867289006",
   "whatsapp": "+13052663226",
@@ -103,6 +103,89 @@
    "artista": "Laritza Bacallao",
    "flyer": "media/supermachi/originales/2026-11_flyer-2026-11-28-laritza-bacallao.jpg",
    "fuente": "flyer de la cartelera de noviembre que mandó Juan el 2026-11-03"
+  },
+  {
+   "id": "2026-12-04-mustelier-y-gustavo-rios",
+   "fecha": "2026-12-04",
+   "artista": "Mustelier & Gustavo Ríos",
+   "subtitulo": "Humor · Imitador de José Feliciano, Roberto Carlos y Julio Iglesias",
+   "subtitulo_en": "Comedy · Tribute to José Feliciano, Roberto Carlos and Julio Iglesias",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-04-mustelier-y-gustavo-rios.png",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-05-alex-duval",
+   "fecha": "2026-12-05",
+   "artista": "Alex Duval",
+   "subtitulo": "Música en vivo",
+   "subtitulo_en": "Live music",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-05-alex-duval.png",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-11-bacan-y-ruperto",
+   "fecha": "2026-12-11",
+   "artista": "Bacan & Ruperto",
+   "subtitulo": "Noche de humor",
+   "subtitulo_en": "Comedy night",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-11-bacan-y-ruperto.png",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-12-moneda-dura",
+   "fecha": "2026-12-12",
+   "artista": "Moneda Dura",
+   "agotado": true,
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-12-moneda-dura.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-18-punto-y-coma",
+   "fecha": "2026-12-18",
+   "artista": "Punto y Coma",
+   "subtitulo": "Noche de humor · Con Jardiel",
+   "subtitulo_en": "Comedy night · With Jardiel",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-18-punto-y-coma.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-19-antolin-el-pichon",
+   "fecha": "2026-12-19",
+   "artista": "Antolín El Pichón",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-19-antolin-el-pichon.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-24-luis-noa",
+   "fecha": "2026-12-24",
+   "artista": "Luis Noa",
+   "subtitulo": "Cena de Navidad · Violinista",
+   "subtitulo_en": "Christmas Eve dinner · Violinist",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-24-luis-noa.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-25-kola-loka",
+   "fecha": "2026-12-25",
+   "artista": "Kola Loka",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-25-kola-loka.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-26-laritza-bacallao",
+   "fecha": "2026-12-26",
+   "artista": "Laritza Bacallao",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-26-laritza-bacallao.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
+  },
+  {
+   "id": "2026-12-31-luis-noa",
+   "fecha": "2026-12-31",
+   "artista": "Luis Noa",
+   "subtitulo": "Cena de Año Nuevo · Violinista",
+   "subtitulo_en": "New Year's Eve dinner · Violinist",
+   "flyer": "media/supermachi/originales/2026-12_flyer-2026-12-31-luis-noa.jpg",
+   "fuente": "flyer de la cartelera de diciembre que mandó Sol (reservas de Súper Machi) el 2026-12-03"
   }
  ],
  "archivo": [

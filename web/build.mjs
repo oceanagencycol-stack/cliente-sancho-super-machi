@@ -123,7 +123,8 @@ const ctx0 = {
       location: lugar(), image: [`${D}/media/supermachi/flyers/${e.id}-${flyer.anchos.at(-1)}.webp`],
       description: lang === 'en' ? `${e.artista} live at El Mesón de Súper Machi, Miami. Dinner with a show.` : `${e.artista} en vivo en El Mesón de Súper Machi, Miami. Cena con show.`,
       performer: { '@type': 'PerformingGroup', name: e.artista }, organizer: { '@type': 'Organization', name: sitio.nombre, url: D },
-      ...(e.entradas_url ? { offers: { '@type': 'Offer', url: e.entradas_url, availability: 'https://schema.org/InStock', ...(e.precio_desde ? { price: String(e.precio_desde), priceCurrency: 'USD' } : {}) } } : {}),
+      ...(e.agotado ? { offers: { '@type': 'Offer', availability: 'https://schema.org/SoldOut', ...(e.entradas_url ? { url: e.entradas_url } : {}) } } : {}),
+      ...(e.entradas_url && !e.agotado ? { offers: { '@type': 'Offer', url: e.entradas_url, availability: 'https://schema.org/InStock', ...(e.precio_desde ? { price: String(e.precio_desde), priceCurrency: 'USD' } : {}) } } : {}),
     };
   },
   jsonldMenu: (lang) => {

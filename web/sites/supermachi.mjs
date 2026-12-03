@@ -86,6 +86,7 @@ function cartel(ctx, e, { pasado, eager = false, sizes = '(min-width: 1100px) 26
       ${foto(ctx, e.id, { flyer: true, sizes, cls: 'cartel__foto', eager, alt: `${e.artista} · ${fechaLarga(e.fecha, lang)}` })}
       <span class="cartel__sello" aria-hidden="true"><span>${s.dia}</span><b>${s.num}</b><span>${s.mes}</span></span>
       ${cuando(pasado, () => h`<span class="cartel__ya" aria-hidden="true">${lang === 'en' ? 'Past show' : 'Ya pasó'}</span>`)}
+      ${cuando(!pasado && e.agotado, () => h`<span class="cartel__ya cartel__agotado">${lang === 'en' ? 'Sold out' : 'Agotado'}</span>`)}
       <span class="cartel__pie"><span class="cartel__artista">${e.artista}</span><span class="cartel__fecha">${fechaLarga(e.fecha, lang)}</span></span>
     </a>
   </li>`;
@@ -331,6 +332,8 @@ export function paginas(ctx0) {
             <p class="evento__lugar">El Mesón de Súper Machi · 7931 NW 2nd St, Miami</p>
             ${pasado ? h`<div class="evento__estado"><p><strong>${lang === 'en' ? 'This show already happened.' : 'Este show ya pasó.'}</strong> ${lang === 'en' ? 'The next lineup is announced on the shows page and on Instagram.' : 'La próxima cartelera se anuncia en la cartelera y en Instagram.'}</p>
                 <p><a class="boton" href="${R.cartelera[lang]}">${lang === 'en' ? 'See the lineup' : 'Ver la cartelera'}</a></p></div>`
+              : e.agotado ? h`<div class="evento__estado evento__estado--agotado"><p><strong>${lang === 'en' ? 'Sold out.' : 'Agotado.'}</strong> ${lang === 'en' ? 'There are no seats left for this show. Take a look at the rest of the month’s lineup.' : 'Ya no quedan puestos para este show. Mira el resto de la cartelera del mes.'}</p>
+                <p><a class="boton" href="${R.cartelera[lang]}">${lang === 'en' ? 'See the lineup' : 'Ver la cartelera'}</a></p></div>`
               : h`<p class="evento__acciones">
                 ${cuando(e.entradas_url, () => h`<a class="boton boton--grande" href="${e.entradas_url}" rel="noopener" data-ev="click_tickets">${lang === 'en' ? 'Buy tickets' : 'Comprar entradas'}</a>`)}
                 <a class="boton ${e.entradas_url ? 'boton--sutil ' : ''}boton--grande" href="#reservar">${lang === 'en' ? 'Reserve a table' : 'Reservar mesa'}</a>
@@ -338,7 +341,7 @@ export function paginas(ctx0) {
                 <button class="boton boton--sutil" type="button" data-compartir>${ui.compartir}</button></p>`}
           </div>
         </article>
-        ${cuando(!pasado, () => reserva(ctx, { evento: e }))}
+        ${cuando(!pasado && !e.agotado, () => reserva(ctx, { evento: e }))}
         ${cuando(siguientes.length, () => h`<section class="mas" aria-labelledby="mas-t"><h2 class="titulo-2" id="mas-t">${lang === 'en' ? 'Also coming up' : 'También viene'}</h2>${pared(ctx, siguientes, {})}</section>`)}
         ${cuando(mismos.length, () => h`<section class="mas" aria-labelledby="mismo-t"><h2 class="titulo-2" id="mismo-t">${lang === 'en' ? `${e.artista} at the house before` : `${e.artista} en la casa, antes`}</h2>${pared(ctx, mismos, { pasado: true })}</section>`)}
         ${cuando(!siguientes.length && !mismos.length, () => h`<section class="mas" aria-labelledby="otros-t"><h2 class="titulo-2" id="otros-t">${lang === 'en' ? 'Other recent shows' : 'Otros shows recientes'}</h2>${pared(ctx, pasados.filter((x) => x.id !== e.id).slice(0, 4), { pasado: true })}</section>`)}`;

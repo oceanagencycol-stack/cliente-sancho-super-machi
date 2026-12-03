@@ -130,6 +130,14 @@
    "nota": "los flyers no traen hora, precio ni enlace de entradas; el invitado del 7 es «Bartolo El Gozador» (el flyer dice «Gosador»; Juan lo corrige el 2026-11-03)"
   },
   {
+   "dato": "shows de diciembre",
+   "valor": "10 shows en diciembre de 2026: Mustelier & Gustavo Ríos (vie 4), Alex Duval (sáb 5), Bacan & Ruperto (vie 11), Moneda Dura (sáb 12, agotado), Punto y Coma con Jardiel (vie 18), Antolín El Pichón (sáb 19), Luis Noa en la cena de Navidad (jue 24), Kola Loka (vie 25), Laritza Bacallao (sáb 26) y Luis Noa en la cena de Año Nuevo (jue 31)",
+   "fuente": "flyers de la cartelera de diciembre que mandó Sol, de reservas de Súper Machi, el 2026-12-03 (media/supermachi/originales/2026-12_flyer-*)",
+   "visto": "2026-12-03",
+   "estado": "verificado",
+   "nota": "los flyers no traen hora, precio ni enlace de entradas; el del 12 dice SOLD OUT"
+  },
+  {
    "dato": "Instagram",
    "valor": "@supermachi_miami",
    "fuente": "https://supermachirestaurante.com (pie) + flyers 2026",
