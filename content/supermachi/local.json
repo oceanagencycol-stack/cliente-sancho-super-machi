@@ -69,31 +69,6 @@
   }
  ],
  "especiales": {
-  "buffet": {
-   "precio": 12.99,
-   "dias": [
-    1,
-    2,
-    3,
-    4,
-    5
-   ],
-   "desde": "12:00",
-   "hasta": "16:00",
-   "es": {
-    "titulo": "Almuerzo cubano estilo buffet",
-    "texto": "El sabor cubano de siempre, servido en buffet al mediodía."
-   },
-   "en": {
-    "titulo": "Cuban lunch buffet",
-    "texto": "Classic Cuban home cooking, served buffet-style at lunchtime."
-   },
-   "incluye": {
-    "es": "Incluye 2 proteínas y 3 platos fuertes (por confirmar)",
-    "en": "Includes 2 proteins and 3 mains (to be confirmed)"
-   },
-   "por_confirmar": "qué incluye exactamente: la web dice «2 proteínas y 3 platos fuertes»"
-  },
   "happy_hour": {
    "dias": [
     1,

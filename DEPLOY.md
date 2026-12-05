@@ -44,7 +44,7 @@ quitar `--lanzar` del Build Command y correr el build en local para commitear el
 ## Acciones de consola que solo hace Juan (o el cliente)
 
 1. **Confirmar con el restaurante lo que está en `por_confirmar`** (`data/fuentes.json`): precios vigentes del menú de
-   Súper Machi (los PDF son de diciembre de 2024), horarios de los dos locales, qué incluye el buffet, el precio del
+   Súper Machi (los PDF son de diciembre de 2024), horarios de los dos locales, el precio del
    miércoles de Sancho ($30 en la web vieja, $35 en Instagram), si sigue el jueves de tapas, el martes de vino
    (cuántas bebidas), el happy hour «ilimitado», días y horas del almuerzo y del menú ejecutivo, y los beneficios del club.
    Cada dato confirmado pasa a `verificado` (con fuente y fecha); lo que el restaurante no confirme sale de `content/` y

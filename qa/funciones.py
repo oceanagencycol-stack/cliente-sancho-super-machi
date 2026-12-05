@@ -49,11 +49,15 @@ with sync_playwright() as p:
 
     print('redirecciones y estados')
     for base, viejo, nuevo in [(SM, '/nuestro-menu/', '/menu/'), (SM, '/producto/2-de-octubre-anselmo-el-mudo-ronny/', '/eventos/2026-10-02-anselmo-el-mudo-y-ronny/'),
-                               (SM, '/producto/17-de-julio-qva-libre/', '/eventos/2026-07-31-qva-libre/'), (SM, '/buffet-cubano/', '/almuerzo/'),
+                               (SM, '/producto/17-de-julio-qva-libre/', '/eventos/2026-07-31-qva-libre/'), (SM, '/buffet-cubano/', '/menu/'), (SM, '/almuerzo/', '/menu/'), (SM, '/en/lunch/', '/en/menu/'),
                                (SM, '/platos-especiales/', '/grupos/'), (SM, '/tickets/', '/eventos/'), (SM, '/producto/algo-que-no-existe/', '/eventos/'),
                                (SA, '/nuestro-menu/', '/menu/'), (SA, '/nuestro-restaurante/', '/visita/'), (SA, '/contactanos/', '/visita/')]:
         s, loc = estado(base + viejo)
         comprobar(s in (301, 308) and loc and loc.endswith(nuevo), f'{base}{viejo} → {s} {loc} (esperaba {nuevo})')
+    # 2026-12-05: el buffet salió de Súper Machi (pedido de Juan): ninguna página lo menciona
+    for ruta in ('/', '/en/', '/menu/', '/en/menu/', '/visita/', '/grupos/', '/eventos/'):
+        r = ctx.request.get(SM + ruta)
+        comprobar(r.ok and 'buffet' not in r.text().lower() and '/almuerzo/' not in r.text(), f'{ruta} de Súper Machi sin «buffet» ni enlace a /almuerzo/')
     for base in (SM, SA):
         comprobar(estado(base + '/esto-no-existe/')[0] == 404, f'{base}/esto-no-existe/ no da 404')
         comprobar(estado(base + '/robots.txt')[0] == 200, f'{base}/robots.txt')
@@ -213,7 +217,7 @@ with sync_playwright() as p:
     comprobar(pg.locator('.sol__acciones a[href^="https://wa.me/17868892197"]').count() == 1, 'el sol ofrece reservar por WhatsApp')
     pg.click('.sol__dia[data-dia="0"]'); pg.wait_for_timeout(2200)
     comprobar(pg.locator('.dia__fondo[data-dia="0"] .video.rodando').count() == 1, 'el domingo la paella corre en video')
-    for base, ruta in ((SA, '/promos/'), (SA, '/menu/'), (SA, '/pedir/'), (SA, '/club/'), (SA, '/visita/'), (SM, '/eventos/'), (SM, '/menu/'), (SM, '/grupos/'), (SM, '/almuerzo/'), (SM, '/club/'), (SM, '/visita/')):
+    for base, ruta in ((SA, '/promos/'), (SA, '/menu/'), (SA, '/pedir/'), (SA, '/club/'), (SA, '/visita/'), (SM, '/eventos/'), (SM, '/menu/'), (SM, '/grupos/'), (SM, '/club/'), (SM, '/visita/')):
         pg.goto(base + ruta, wait_until='domcontentloaded')
         comprobar(pg.locator('.cabeza-plato h1').count() == 1 and pg.locator('h1').count() == 1 and pg.locator('.cabeza-plato img').first.get_attribute('fetchpriority') == 'high', f'{ruta} abre con la comida a todo lo ancho y una sola h1')
     pg.goto(SA + '/visita/', wait_until='networkidle')

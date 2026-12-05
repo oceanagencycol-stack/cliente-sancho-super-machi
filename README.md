@@ -5,7 +5,7 @@ Repo de Ocean Industries para rehacer desde cero las webs de **Sancho Restaurant
 
 - **Súper Machi** = la casa de los eventos: cartelera con una página por show, reserva por WhatsApp en tres pasos (la
   noche, la zona que se prefiere y cuántos son; sin plano de mesas: la mesa la asigna el restaurante), menú completo en HTML con buscador y «Mi comanda», grupos (cochinillo, tablas),
-  buffet de almuerzo, club y visita.
+  club y visita. (El buffet salió el 2026-12-05 por pedido de Juan: `/buffet-cubano/`, `/almuerzo/` y `/en/lunch/` redirigen al menú.)
 - **Sancho** = cocina española de calidad al mejor precio: el sol de la semana (la promo de hoy con la hora de Miami),
   la semana completa, almuerzo y menú ejecutivo, pedidos en línea y a domicilio, club y visita.
 - Las dos en español (`/`) e inglés (`/en/`), HTML estático, sin cookies ni rastreadores, con datos estructurados

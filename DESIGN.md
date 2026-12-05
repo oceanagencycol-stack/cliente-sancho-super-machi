@@ -12,8 +12,8 @@ se mueve:
 - **Al entrar, un plato en movimiento a toda la pantalla.** Súper Machi abre con la cocina en video; Sancho, con el plato
   del día detrás del sol (el lunes, la paella en video). Los videos son de los propios restaurantes (`web/tools/videos.py`).
 - **Cada página interior abre con un plato a todo lo ancho** y el título encima (`cabezaPlato` en `web/lib/comp.mjs`):
-  el jamón en «La semana», el bistec en el menú de Sancho, el tomahawk en el de Súper Machi, el buffet en video en
-  «Almuerzo», etc.
+  el jamón en «La semana», el bistec en el menú de Sancho, el tomahawk en el de Súper Machi, el cochinillo en «Grupos»,
+  etc.
 - **Los platos con su precio, en grande.** Súper Machi: «Lo que se pide en la casa», seis platos con foto y el precio del
   menú en un sello. Sancho: «De la cocina de Sancho» en mosaico y la semana en un carril de fotos con el precio en un sol.
   El menú de Súper Machi lleva foto en los platos que la tienen (10 hoy).

@@ -9,7 +9,6 @@ const R = {
   cartelera: { es: '/eventos/', en: '/en/shows/' },
   menu: { es: '/menu/', en: '/en/menu/' },
   grupos: { es: '/grupos/', en: '/en/groups/' },
-  almuerzo: { es: '/almuerzo/', en: '/en/lunch/' },
   club: { es: '/club/', en: '/en/club/' },
   visita: { es: '/visita/', en: '/en/visit/' },
   privacidad: { es: '/privacidad/', en: '/en/privacy/' },
@@ -37,8 +36,8 @@ export const sitio = {
 // ---------------------------------------------------------------- cromo
 function cabecera(ctx, { ruta, alterna }) {
   const { lang } = ctx; const ui = UI[lang];
-  const items = [[R.cartelera[lang], lang === 'en' ? 'Shows' : 'Cartelera'], [R.menu[lang], ui.menu], [R.grupos[lang], lang === 'en' ? 'Groups' : 'Grupos'],
-    [R.almuerzo[lang], lang === 'en' ? 'Lunch' : 'Almuerzo'], [R.club[lang], 'Club'], [R.visita[lang], lang === 'en' ? 'Visit' : 'Visítanos']];
+  const items = [[R.cartelera[lang], lang === 'en' ? 'Shows' : 'Cartelera'], [R.menu[lang], ui.menu], [R.grupos[lang], lang === 'en' ? 'Groups' : 'Grupos'], [R.club[lang], 'Club'],
+    [R.visita[lang], lang === 'en' ? 'Visit' : 'Visítanos']];
   return h`<header class="cabecera">
   <a class="cabecera__marca" href="${R.inicio[lang]}" aria-label="Súper Machi · ${lang === 'en' ? 'home' : 'inicio'}"><img src="/marca/supermachi-linea-noche.svg" width="171" height="100" alt="Super Machi"></a>
   <nav class="cabecera__nav" aria-label="${lang === 'en' ? 'Main' : 'Principal'}">${nav(ctx, items, ruta, 'cabecera__lista')}</nav>
@@ -272,20 +271,6 @@ function cinta(ctx) {
   return h`<div class="cinta" aria-hidden="true"><div class="cinta__pista">${serie}${serie}</div></div>`;
 }
 
-function mediodia(ctx) {
-  const { lang } = ctx; const b = ctx.local.especiales.buffet;
-  return h`<section class="mediodia" aria-labelledby="mediodia-t">
-    ${video(ctx, 'buffet', { cls: 'mediodia__video', alt: lang === 'en' ? 'The lunch buffet being served' : 'El buffet del mediodía, servido' })}
-    <div class="mediodia__texto">
-      <h2 class="titulo-2" id="mediodia-t">${t(b, lang).titulo}</h2>
-      <p class="mediodia__precio cifra">${precio(b.precio)}</p>
-      <p class="mediodia__cuando"><strong>${rangoDias(b.dias, lang)}</strong> · ${hora(b.desde, lang)} – ${hora(b.hasta, lang)}</p>
-      <p class="mediodia__nota">${t(b, lang).texto}</p>
-      <p><a class="boton boton--sutil boton--flecha" href="${R.almuerzo[lang]}">${lang === 'en' ? 'About the buffet' : 'El buffet'}${icono('flecha')}</a></p>
-    </div>
-  </section>`;
-}
-
 function barra(ctx) {
   const { lang } = ctx; const en = lang === 'en';
   return h`<section class="barra" aria-labelledby="barra-t">
@@ -353,9 +338,9 @@ export function paginas(ctx0) {
           </div>
           ${proximos.length ? pared(ctx, proximos.slice(0, 6), { cls: 'pared--hero', sizes: '(min-width: 62rem) 200px, (min-width: 700px) 30vw, 46vw' }) : pared(ctx, recientes, { pasado: true, cls: 'pared--hero', sizes: '(min-width: 1100px) 240px, (min-width: 700px) 28vw, 46vw' })}
         </section>`;
-      const cuerpo = h`${escena(ctx)}${platos(ctx)}${cinta(ctx)}${shows}${mediodia(ctx)}${barra(ctx)}${visita(ctx)}${clubTeaser(ctx)}`;
+      const cuerpo = h`${escena(ctx)}${platos(ctx)}${cinta(ctx)}${shows}${barra(ctx)}${visita(ctx)}${clubTeaser(ctx)}`;
       const pre = (corte, media) => h`<link rel="preload" as="image" type="image/avif" href="/media/supermachi/video/escena-${corte}.avif" media="${media}" fetchpriority="high">`;
-      out.push({ ruta: R.inicio[lang], html: pagina(ctx, { ruta: R.inicio[lang], alterna: R.inicio[lang === 'es' ? 'en' : 'es'], titulo: '', descripcion: lang === 'en' ? 'Spanish and Cuban restaurant in Miami: whole Segovia-style suckling pig, meats off the grill, lobster tail, a Cuban lunch buffet and dinner shows almost every Friday and Saturday. 7931 NW 2nd St.' : 'Restaurante español y cubano en Miami: cochinillo segoviano entero, carnes a la brasa, cola de langosta, buffet cubano al mediodía y cena con show casi cada viernes y sábado. 7931 NW 2nd St.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-inicio', precargas: h`${pre('telefono', '(max-width: 47.99rem)')}${pre('escritorio', '(min-width: 48rem)')}` }) });
+      out.push({ ruta: R.inicio[lang], html: pagina(ctx, { ruta: R.inicio[lang], alterna: R.inicio[lang === 'es' ? 'en' : 'es'], titulo: '', descripcion: lang === 'en' ? 'Spanish and Cuban restaurant in Miami: whole Segovia-style suckling pig, meats off the grill, lobster tail and dinner shows almost every Friday and Saturday. 7931 NW 2nd St.' : 'Restaurante español y cubano en Miami: cochinillo segoviano entero, carnes a la brasa, cola de langosta y cena con show casi cada viernes y sábado. 7931 NW 2nd St.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-inicio', precargas: h`${pre('telefono', '(max-width: 47.99rem)')}${pre('escritorio', '(min-width: 48rem)')}` }) });
     }
 
     // ---- cartelera: el próximo show en grande, el mes de un vistazo, los carteles por semana, la reserva y el archivo
@@ -461,21 +446,6 @@ export function paginas(ctx0) {
       out.push({ ruta: R.grupos[lang], html: pagina(ctx, { ruta: R.grupos[lang], alterna: R.grupos[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Groups' : 'Grupos', descripcion: lang === 'en' ? 'Segovia-style suckling pig for 4–6, the Surf & Turf board for 6–10 and more for big tables at El Mesón de Súper Machi, Miami.' : 'Cochinillo segoviano para 4–6, la Tabla Mar y Tierra para 6–10 y más para la mesa grande en El Mesón de Súper Machi, Miami.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-grupos' }) });
     }
 
-    // ---- almuerzo
-    {
-      const b = ctx.local.especiales.buffet;
-      const cuerpo = h`${cabezaPlato(ctx, { titulo: L(b).titulo, entrada: L(b).texto, video: 'buffet', alt: lang === 'en' ? 'The lunch buffet being served' : 'El buffet del mediodía, servido', extra: h`<p class="cabeza-plato__precio cifra">${precio(b.precio)}</p>` })}
-        <section class="almuerzo">
-          <div class="almuerzo__texto">
-            <p class="almuerzo__cuando"><strong>${rangoDias(b.dias, lang)}</strong> · ${hora(b.desde, lang)} – ${hora(b.hasta, lang)}</p>
-            <p class="almuerzo__nota">${L(b.incluye)}</p>
-            <p><a class="boton boton--grande" href="${ctx.local.mapa}" rel="noopener" data-ev="click_directions">${ui.comoLlegar}</a></p>
-          </div>
-          <div class="almuerzo__fotos">${foto(ctx, 'buffet', { sizes: '(min-width: 900px) 45vw, 100vw' })}${foto(ctx, 'frituras', { sizes: '(min-width: 900px) 22vw, 50vw' })}${foto(ctx, 'buffet2', { sizes: '(min-width: 900px) 22vw, 50vw' })}</div>
-        </section>`;
-      out.push({ ruta: R.almuerzo[lang], html: pagina(ctx, { ruta: R.almuerzo[lang], alterna: R.almuerzo[lang === 'es' ? 'en' : 'es'], titulo: lang === 'en' ? 'Cuban lunch buffet' : 'Buffet cubano', descripcion: lang === 'en' ? 'Cuban lunch buffet at El Mesón de Súper Machi, Miami: Monday to Friday, 12 p.m. to 4 p.m., $12.99.' : 'Almuerzo cubano estilo buffet en El Mesón de Súper Machi, Miami: de lunes a viernes, de 12 m. a 4 p. m., $12.99.', cuerpo, jsonld: [ctx.jsonldLocal(lang)], cls: 'p-almuerzo' }) });
-    }
-
     // ---- club
     {
       const beneficios = lang === 'en'
@@ -538,7 +508,7 @@ function atajos() {
 
 function redirecciones(todos) {
   const r = [
-    ['/nuestro-menu/', '/menu/'], ['/platos-especiales/', '/grupos/'], ['/buffet-cubano/', '/almuerzo/'], ['/tickets/', '/eventos/'],
+    ['/nuestro-menu/', '/menu/'], ['/platos-especiales/', '/grupos/'], ['/buffet-cubano/', '/menu/'], ['/almuerzo/', '/menu/'], ['/en/lunch/', '/en/menu/'], ['/tickets/', '/eventos/'],
     ['/tienda/', '/eventos/'], ['/tienda/page/:n/', '/eventos/'], ['/categoria-producto/(.*)', '/eventos/'], ['/carrito/', '/eventos/'],
     ['/finalizar-compra/', '/eventos/'], ['/mi-cuenta/(.*)', '/'], ['/contactanos/', '/visita/'], ['/ubicacion/', '/visita/'],
     ['/construccion/', '/'], ['/prueba-imc/', '/'], ['/hello-world/', '/'], ['/category/(.*)', '/'], ['/author/(.*)', '/'],

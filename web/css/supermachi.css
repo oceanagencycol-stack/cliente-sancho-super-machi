@@ -135,16 +135,6 @@
 .pared--hero{margin-top:1.5rem}
 @media (min-width:62rem){.pared--hero{margin-top:0}}
 
-/* el buffet del mediodía, en video */
-.mediodia{display:grid;gap:1.6rem;align-items:center}
-.mediodia__video{aspect-ratio:2/3;max-height:78svh;border-radius:var(--radio)}
-.mediodia__texto{display:grid;gap:.85rem;align-content:start}
-.mediodia__precio{font-family:var(--font-display);font-weight:900;font-size:clamp(4.2rem,15vw,7.5rem);line-height:.85;color:var(--acento-claro)}
-.mediodia__cuando{font-size:1.15rem}
-.mediodia__nota{color:var(--humo);max-width:30em}
-@media (min-width:48rem){.mediodia__video{aspect-ratio:16/10;max-height:none}}
-@media (min-width:62rem){.mediodia{grid-template-columns:1.15fr 1fr;gap:3.5rem}}
-
 /* la barra: las copas en abanico */
 .barra{display:grid;gap:2.5rem;align-items:center}
 .barra__copas{position:relative;height:clamp(21rem,64vw,31rem)}
@@ -351,7 +341,7 @@ main>.vecinos{width:var(--ancho);margin-inline:auto}
 .vecinos__fecha{color:var(--acento-claro)}
 .vecinos--pasado .vecinos__show{color:var(--humo)}
 
-/* ---------- grupos, almuerzo, club */
+/* ---------- grupos, club */
 .grupos{display:grid;gap:2rem;margin-top:2rem}
 .grupos__foto img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .grupos__lista li{padding:1.1rem 0;border-bottom:1px solid var(--junta);display:grid;gap:.35rem}
@@ -363,14 +353,6 @@ main>.vecinos{width:var(--ancho);margin-inline:auto}
 .grupos-reserva p{color:var(--humo);margin:1rem 0 1.4rem;max-width:34em}
 @media (min-width:62rem){.grupos,.grupos-reserva{grid-template-columns:1fr 1fr;gap:3.5rem}}
 
-.almuerzo{display:grid;gap:1.75rem;padding-top:clamp(2rem,6vw,4.5rem)}
-.almuerzo__texto{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 2rem}
-.almuerzo__cuando{font-size:1.15rem}
-.almuerzo__nota{color:var(--humo);font-size:.95rem}
-.almuerzo__fotos{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.almuerzo__fotos>picture:first-child{grid-column:1/-1}
-.almuerzo__fotos>picture{min-height:0;overflow:hidden}.almuerzo__fotos img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
-@media (min-width:62rem){.almuerzo__fotos{grid-template-columns:2fr 1fr 1fr;height:clamp(18rem,30vw,27rem)}.almuerzo__fotos>picture:first-child{grid-column:auto}.almuerzo__fotos img{aspect-ratio:auto}}
 
 .club{padding-top:clamp(2.5rem,7vw,5rem);display:grid;gap:1.4rem;justify-items:start}
 .club__beneficios{display:grid;gap:1rem;width:100%;margin-top:.5rem}
@@ -383,6 +365,6 @@ main>.vecinos{width:var(--ancho);margin-inline:auto}
 
 /* fotos que se acercan al entrar en pantalla (solo con animaciones por scroll y sin movimiento reducido) */
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
-  .visita__foto,.grupos__foto,.grupos-reserva>picture,.almuerzo__fotos>picture{overflow:hidden}
-  .visita__foto img,.grupos__foto img,.grupos-reserva>picture img,.almuerzo__fotos>picture img{animation:acercar linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+  .visita__foto,.grupos__foto,.grupos-reserva>picture{overflow:hidden}
+  .visita__foto img,.grupos__foto img,.grupos-reserva>picture img{animation:acercar linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
 }}

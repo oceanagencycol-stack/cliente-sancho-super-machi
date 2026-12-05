@@ -146,30 +146,6 @@
    "en": "House plates and cocktails",
    "fuente": "media/supermachi/originales/2025-01_DSC00329.jpg"
   },
-  "buffet": {
-   "w": 1600,
-   "h": 900,
-   "anchos": [
-    480,
-    960,
-    1600
-   ],
-   "es": "Bandejas del almuerzo cubano estilo buffet",
-   "en": "Trays of the Cuban lunch buffet",
-   "fuente": "media/supermachi/originales/2025-01_DSC00270-1.jpg"
-  },
-  "buffet2": {
-   "w": 1600,
-   "h": 900,
-   "anchos": [
-    480,
-    960,
-    1600
-   ],
-   "es": "El buffet de mediodía",
-   "en": "The lunchtime buffet",
-   "fuente": "media/supermachi/originales/2025-01_DSC09094-2-scaled.jpg"
-  },
   "mojito": {
    "w": 1152,
    "h": 2048,
@@ -282,19 +258,6 @@
    "en": "Frozen strawberry cocktail",
    "fuente": "media/supermachi/originales/2025-01_DSC00612.jpg",
    "foco": "50% 55%"
-  },
-  "frituras": {
-   "w": 1600,
-   "h": 900,
-   "anchos": [
-    480,
-    960,
-    1600
-   ],
-   "es": "Frituras recién hechas en el buffet",
-   "en": "Freshly fried bites at the buffet",
-   "fuente": "media/supermachi/originales/2025-01_DSC00266.jpg",
-   "foco": "50% 50%"
   }
  },
  "flyers": {

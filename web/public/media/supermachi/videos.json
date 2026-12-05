@@ -67,40 +67,5 @@
    "media/supermachi/originales/2025-01_cochinillo-.mp4",
    "media/supermachi/originales/2025-01_fondo-banner-carne-web-.mp4"
   ]
- },
- "buffet": {
-  "escritorio": {
-   "ancho": 1920,
-   "alto": 1080,
-   "duracion": 2.97,
-   "tramos": [
-    {
-     "desde": 0,
-     "hasta": 1.28
-    },
-    {
-     "desde": 1.28,
-     "hasta": 2.95
-    }
-   ]
-  },
-  "telefono": {
-   "ancho": 720,
-   "alto": 1080,
-   "duracion": 2.97,
-   "tramos": [
-    {
-     "desde": 0,
-     "hasta": 1.28
-    },
-    {
-     "desde": 1.28,
-     "hasta": 2.95
-    }
-   ]
-  },
-  "fuentes": [
-   "media/supermachi/originales/2025-01_BUFF.mp4"
-  ]
  }
 }

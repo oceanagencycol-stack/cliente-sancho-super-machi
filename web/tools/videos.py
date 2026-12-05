@@ -31,12 +31,6 @@ VIDEOS = {
             {'src': '2025-01_cochinillo-.mp4', 'de': 9.2, 'a': 12.6, 'x': .50, 'es': 'Cochinillo segoviano', 'en': 'Segovia-style suckling pig'},
             {'src': '2025-01_VID-2.mp4', 'de': 0.0, 'a': 2.8, 'x': .50, 'es': 'Pulpo a la brasa', 'en': 'Grilled octopus'},
         ]},
-        # el buffet del mediodía (sin el letrero «Buffet cubano» que trae el video, sin los destellos de su edición y sin caras
-        # de clientes): el guiso de cerca, la mano que sirve y las bandejas, y luego las pinzas sobre el bistec encebollado
-        'buffet': {'poster': 0.3, 'tramos': [
-            {'src': '2025-01_BUFF.mp4', 'de': 6.12, 'a': 7.62, 'x': .50},
-            {'src': '2025-01_BUFF.mp4', 'de': 9.0, 'a': 10.9, 'x': .50},
-        ]},
     },
     'sancho': {
         # el lunes de paella: un acercamiento de 2 s que va y vuelve (sin costura). En el teléfono, más cerca y más abajo:
@@ -119,7 +113,7 @@ def codificar(sitio: str, clave: str, v: dict, corte: str, out: Path) -> dict:
 
 def main() -> None:
     sitios = [a for a in sys.argv[1:] if a in VIDEOS] or list(VIDEOS)
-    solo = [a for a in sys.argv[1:] if a not in VIDEOS]  # p. ej. `supermachi buffet` rehace solo ese
+    solo = [a for a in sys.argv[1:] if a not in VIDEOS]  # p. ej. `sancho paella` rehace solo ese
     for sitio in sitios:
         out = WEB / 'public' / 'media' / sitio / 'video'
         out.mkdir(parents=True, exist_ok=True)

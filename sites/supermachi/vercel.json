@@ -50,7 +50,17 @@
     },
     {
       "source": "/buffet-cubano/",
-      "destination": "/almuerzo/",
+      "destination": "/menu/",
+      "permanent": true
+    },
+    {
+      "source": "/almuerzo/",
+      "destination": "/menu/",
+      "permanent": true
+    },
+    {
+      "source": "/en/lunch/",
+      "destination": "/en/menu/",
       "permanent": true
     },
     {

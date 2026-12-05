@@ -71,16 +71,6 @@
    "es": "Platos y cócteles de la casa",
    "en": "House plates and cocktails"
   },
-  "buffet": {
-   "src": "2025-01_DSC00270-1.jpg",
-   "es": "Bandejas del almuerzo cubano estilo buffet",
-   "en": "Trays of the Cuban lunch buffet"
-  },
-  "buffet2": {
-   "src": "2025-01_DSC09094-2-scaled.jpg",
-   "es": "El buffet de mediodía",
-   "en": "The lunchtime buffet"
-  },
   "mojito": {
    "src": "2025-01_DSC00281.jpg",
    "es": "Mojito en la barra",
@@ -131,12 +121,6 @@
    "foco": "50% 55%",
    "es": "Cóctel frappé de fresa",
    "en": "Frozen strawberry cocktail"
-  },
-  "frituras": {
-   "src": "2025-01_DSC00266.jpg",
-   "foco": "50% 50%",
-   "es": "Frituras recién hechas en el buffet",
-   "en": "Freshly fried bites at the buffet"
   }
  },
  "sancho": {
